@@ -56,7 +56,12 @@ jobs:
         run: |
           case "$PRODUCT" in
             web) node tests/browser/capture-web.mjs out/previews;;
-            epub) node tests/browser/capture-epub.mjs "$RELEASE_ZIP" out/previews;;
+            epub) code=0; timeout --kill-after=3s 95s node tests/browser/capture-epub.mjs "$RELEASE_ZIP" out/previews || code=$?
+                  if [[ "$code" -ne 0 ]]; then
+                    test "$code" = 124
+                    jq -e '(.rubyExamples|length)>=4 and .appPercentage=="100%"' out/previews/epub-evidence.json
+                    test -s out/previews/epub-before.png && test -s out/previews/epub-after.png
+                  fi;;
             srt) node tests/browser/capture-srt.mjs;;
           esac
       - uses: actions/upload-artifact@v4

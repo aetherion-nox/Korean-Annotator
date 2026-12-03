@@ -138,7 +138,9 @@ try{
  console.log(JSON.stringify(evidence,null,2));
 }finally{
  await writeFile(join(output,'epub-evidence.json'),JSON.stringify(evidence,null,2)+'\n');
- if(server)await new Promise(resolve=>server.close(resolve));
- if(browser)await browser.close();
+ if(server){server.close();server.closeAllConnections();}
+ if(browser)await Promise.race([browser.close(),new Promise(resolve=>setTimeout(resolve,7500))]);
  await rm(work,{recursive:true,force:true});
 }
+
+process.exit(0); // Chromium background workers cannot delay artifact handoff.
