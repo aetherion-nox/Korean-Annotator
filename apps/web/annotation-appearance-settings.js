@@ -28,8 +28,16 @@ const tr=()=>labels[$('uiLocale').value]||labels.en;
 const headings={'zh-CN':'标注样式','zh-TW':'標註樣式',en:'Annotation appearance',ja:'注釈スタイル',ko:'주석 스타일'};
 function translate(){const locale=$('uiLocale').value;document.querySelector('[data-appearance-i18n="loanword"]').textContent=loanwordLabels[locale]||loanwordLabels.en;for(const [i,key] of ['loanwordAlways','loanwordHover','loanwordNever'].entries())document.querySelector('[data-appearance-i18n="'+key+'"]').textContent=(hangulLabels[locale]||hangulLabels.en)[i+1];for(const [i,key] of ['hangul','hangulAlways','hangulHover','hangulNever'].entries())document.querySelector('[data-appearance-i18n="'+key+'"]').textContent=(hangulLabels[$('uiLocale').value]||hangulLabels.en)[i];for(const [i,key] of ['underline','always','hover','never'].entries())document.querySelector('[data-appearance-i18n="'+key+'"]').textContent=(underlineLabels[$('uiLocale').value]||underlineLabels.en)[i];document.querySelector('[data-appearance-i18n="heading"]').textContent=headings[$('uiLocale').value]||headings.en;for(const [i,key] of ['size','opacity','reset','hint'].entries())document.querySelector('[data-appearance-i18n="'+key+'"]').textContent=tr()[i];}
 function render(value){const a=normalizeAnnotationAppearance(value);size.value=a.size;opacity.value=a.opacity;underline.value=a.experimentalUnderline;hangul.value=a.hangulDisplay;loanword.value=a.loanwordDisplay;if(preview.getAttribute('data-kra-hangul-display')!==a.hangulDisplay||preview.getAttribute('data-kra-loanword-display')!==a.loanwordDisplay){clearPreviewTap();clearPreviewHover();}$('annotationSizeValue').textContent=a.size+'%';$('annotationOpacityValue').textContent=a.opacity+'%';applyAnnotationAppearance($('annotationAppearancePreview'),a);}
-let queue=Promise.resolve();
-function save(){const value=normalizeAnnotationAppearance({size:Number(size.value),opacity:Number(opacity.value),experimentalUnderline:underline.value,hangulDisplay:hangul.value,loanwordDisplay:loanword.value});render(value);queue=queue.catch(()=>{}).then(()=>chrome.storage.local.set({[APPEARANCE_KEY]:value})).then(()=>{$('annotationAppearanceStatus').textContent=tr()[4];}).catch(e=>{$('annotationAppearanceStatus').textContent=e.message;});}
+let queue=Promise.resolve(), appearanceRevision=0;
+async function publishAppearance(value,revision){
+ // Notify open content scripts from the trusted popup as soon as saving
+ // succeeds. The background storage listener still covers other writers.
+ const tabs=await chrome.tabs.query({});
+ if(revision!==appearanceRevision)return;
+ await Promise.allSettled(tabs.filter(tab=>Number.isInteger(tab.id)).map(tab=>
+  chrome.tabs.sendMessage(tab.id,{type:'APPLY_UI_SETTINGS',uiSettings:{annotationAppearance:value}})));
+}
+function save(){const value=normalizeAnnotationAppearance({size:Number(size.value),opacity:Number(opacity.value),experimentalUnderline:underline.value,hangulDisplay:hangul.value,loanwordDisplay:loanword.value});render(value);const revision=++appearanceRevision;queue=queue.catch(()=>{}).then(()=>chrome.storage.local.set({[APPEARANCE_KEY]:value})).then(()=>{void publishAppearance(value,revision).catch(()=>{});$('annotationAppearanceStatus').textContent=tr()[4];}).catch(e=>{$('annotationAppearanceStatus').textContent=e.message;});}
 for(const el of [size,opacity]){el.addEventListener('input',()=>render({size:Number(size.value),opacity:Number(opacity.value),experimentalUnderline:underline.value,hangulDisplay:hangul.value,loanwordDisplay:loanword.value}));el.addEventListener('change',save);}
 underline.addEventListener('change',save);
 hangul.addEventListener('change',save);
