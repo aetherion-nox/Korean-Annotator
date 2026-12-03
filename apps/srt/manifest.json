@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Korean SRT Hanja & Loanword Annotator",
+  "name": "Korean Annotator: Hanja & Loanwords (SRT)",
   "version": "2.0.0",
   "description": "Annotate Korean and bilingual SRT subtitles with inline Hanja and loanword origins while preserving timestamps and other languages.",
   "permissions": [
@@ -21,7 +21,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "韩语 SRT 字幕标注",
+    "default_title": "Korean Annotator: Hanja & Loanwords (SRT)",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

@@ -5,7 +5,7 @@ The repository uses Python 3.12 and Node.js 22 in CI. Install the GitHub CLI (`g
 ```sh
 product=web
 mkdir -p .work
-GITHUB_REPOSITORY=aetherion-nox/Korean-Annotator python3 scripts/release_inputs.py "$product" ".work/$product-runtime.zip"
+GITHUB_REPOSITORY=aetherion-nox/Korean-Hanja-Loanword-Annotator python3 scripts/release_inputs.py "$product" ".work/$product-runtime.zip"
 python3 scripts/build.py "$product" --runtime ".work/$product-runtime.zip" --stage ".work/$product"
 ```
 
