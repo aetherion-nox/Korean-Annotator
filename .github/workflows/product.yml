@@ -1,0 +1,58 @@
+name: Check and package one product
+
+on:
+  workflow_call:
+    inputs:
+      product:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PRODUCT: ${{ inputs.product }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore mirrored pinned runtime
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$PRODUCT" in web|epub|srt) ;; *) exit 2;; esac
+          gh release download build-runtime-v1 -p "$PRODUCT-runtime.zip" -D "$RUNNER_TEMP"
+      - name: Assemble and verify standalone ZIP
+        id: package
+        run: |
+          python3 scripts/build.py "$PRODUCT" --runtime "$RUNNER_TEMP/$PRODUCT-runtime.zip" --stage ".work/$PRODUCT"
+      - name: Run all shared and product regressions
+        run: |
+          python3 -m unittest discover -s tests -p 'test_*.py'
+          cd ".work/$PRODUCT"
+          npm ci --no-audit --no-fund --ignore-scripts
+          find tests -name 'test_*.py' | sort | while IFS= read -r test; do
+            PYTHONPATH=python/browser-support python "$test"
+          done
+          node --test --test-timeout=120000 tests/*.test.mjs
+      - name: Smoke-test extension and in-place upgrade with Chromium
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --prefix tests/browser --ignore-scripts --no-fund --no-audit
+          npm exec --prefix tests/browser -- playwright install --with-deps chromium
+          shopt -s nullglob
+          packages=(dist/*.zip)
+          test "${#packages[@]}" = 1
+          node tests/browser/upgrade-smoke.mjs "$PRODUCT" "$RUNNER_TEMP/$PRODUCT-runtime.zip" "${packages[0]}"

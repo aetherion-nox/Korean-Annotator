@@ -1,0 +1,40 @@
+name: Install verified initial source snapshot
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: initial-public-snapshot
+  cancel-in-progress: false
+jobs:
+  install:
+    if: ${{ github.ref == 'refs/heads/main' && github.repository == 'aetherion-nox/Korean-Annotator-Public-Staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the reviewed source snapshot
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(date -u +%s)" -ge "$(date -u -d '2026-12-03 09:05:00 UTC' +%s)"
+          work="$(mktemp -d)"
+          gh release download build-runtime-v1 --pattern clean-source.tar.gz --dir "$work"
+          (cd "$work"; echo 'e4951a576472cf2d08be740744238a3210e352e76c09031a7ac7c5b754cfdf4f  clean-source.tar.gz' | sha256sum -c -)
+          mkdir "$work/snapshot"
+          tar xzf "$work/clean-source.tar.gz" -C "$work/snapshot" --no-same-owner --no-same-permissions
+          test -f "$work/snapshot/versions.json"
+          test ! -e "$work/snapshot/.git"
+          test -z "$(find "$work/snapshot/apps/srt" -iname 'changelog*' -print -quit)"
+          for f in "$work"/snapshot/.github/workflows/*; do
+            cmp "$f" ".github/workflows/${f##*/}"
+          done
+          rsync -a --exclude=.git --exclude='/.github/workflows/bootstrap.yml' "$work/snapshot/" ./
+          git add -A
+          test -z "$(git diff --cached --name-only -- .github/workflows)"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Publish clean Korean Annotator source snapshot'
+          git push origin HEAD:main
+          gh release delete-asset build-runtime-v1 clean-source.tar.gz --yes

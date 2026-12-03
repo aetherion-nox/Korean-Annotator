@@ -1,0 +1,49 @@
+name: Annotator regression and build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.products.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: products
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          all_products = ["web", "epub", "srt"]
+          base, head = os.environ["BASE"], os.environ["HEAD"]
+          changed = subprocess.run(["git", "diff", "--name-only", "-z", base, head],
+                                   capture_output=True, text=True) if base else None
+          result = all_products
+          if changed is not None and changed.returncode == 0:
+              paths = [p for p in changed.stdout.split("\0") if p]
+              if paths and all(any(p.startswith(f"apps/{app}/") for app in all_products) for p in paths):
+                  result = [app for app in all_products if any(p.startswith(f"apps/{app}/") for p in paths)]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("matrix=" + json.dumps(result), file=out)
+          PY
+  validate:
+    uses: ./.github/workflows/product.yml
+    needs: changes
+    strategy:
+      fail-fast: false
+      matrix:
+        product: ${{ fromJSON(needs.changes.outputs.matrix) }}
+    with:
+      product: ${{ matrix.product }}
+

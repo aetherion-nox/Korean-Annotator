@@ -1,0 +1,109 @@
+name: Publish Korean Annotator products
+
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Product to publish (or all three)
+        type: choice
+        required: true
+        default: all
+        options: [all, web, epub, srt]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korean-annotator-release
+  cancel-in-progress: false
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      products: ${{ steps.selected.outputs.products }}
+    steps:
+      - id: selected
+        env:
+          PRODUCT: ${{ inputs.product }}
+        run: |
+          test "${GITHUB_REF_NAME}" = main
+          case "$PRODUCT" in
+            all) echo 'products=["web","epub","srt"]' >> "$GITHUB_OUTPUT" ;;
+            web|epub|srt) printf 'products=["%s"]\n' "$PRODUCT" >> "$GITHUB_OUTPUT" ;;
+            *) exit 2 ;;
+          esac
+  validate:
+    uses: ./.github/workflows/product.yml
+    needs: select
+    strategy:
+      fail-fast: false
+      matrix:
+        product: ${{ fromJSON(needs.select.outputs.products) }}
+    with:
+      product: ${{ matrix.product }}
+  publish:
+    needs: [select, validate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        product: ${{ fromJSON(needs.select.outputs.products) }}
+    env:
+      PRODUCT: ${{ matrix.product }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Rebuild the exact validated commit from pinned inputs. Do not depend on
+      # repository-wide Actions artifact storage to publish the packages.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild verified standalone package
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release download build-runtime-v1 -p "$PRODUCT-runtime.zip" -D "$RUNNER_TEMP"
+          python3 scripts/build.py "$PRODUCT" --runtime "$RUNNER_TEMP/$PRODUCT-runtime.zip"
+      - name: Publish a new official release without replacing history
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import json,os;print(json.load(open("versions.json"))[os.environ["PRODUCT"]])')"
+          tag="$PRODUCT-v$version"
+          shopt -s nullglob
+          files=(dist/*-v"$version".zip)
+          test "${#files[@]}" = 1
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Refusing to replace existing release $tag"
+            exit 1
+          fi
+          existing_ref="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq ".[] | .ref")"
+          if grep -Fxq "refs/tags/$tag" <<<"$existing_ref"; then
+            echo "Refusing to repurpose existing tag $tag"
+            exit 1
+          fi
+          if [[ "$PRODUCT" == web ]]; then
+            gh release download build-runtime-v1 -p hanja_dict.zip -D dist
+            echo 'd41b9ac1fb9119d9fe5cd2db7c7e6bf77a4563240e75c2f5ea0ccf85c490fb6d  dist/hanja_dict.zip' | sha256sum --check -
+            files+=(dist/hanja_dict.zip)
+          fi
+          notes=(--generate-notes)
+          [[ ! -f "docs/release-notes-$version.md" ]] || notes=(--notes-file "docs/release-notes-$version.md")
+          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" \
+            --title "Korean Annotator $PRODUCT v$version" "${notes[@]}" --latest=false
+          gh release view "$tag" --json isDraft,isPrerelease,assets \
+            --jq '.isDraft==false and .isPrerelease==false and ((.assets | length)>0)' | grep -x true
+          verified="$(mktemp -d)"
+          for asset in "${files[@]}"; do
+            leaf="$(basename "$asset")"
+            gh release download "$tag" --pattern "$leaf" --dir "$verified"
+            cmp "$asset" "$verified/$leaf"
+          done
