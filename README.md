@@ -35,7 +35,7 @@
 
 ## 架构
 
-三个独立安装、独立发布的扩展共用一个仓库。标注、词典与模型审核分别由 [`packages/core`](packages/core) · [`packages/dictionary`](packages/dictionary) · [`packages/llm`](packages/llm)
+三个独立安装、独立发布的扩展共用一个仓库。共用三个主要模块：标注核心 [`packages/core`](packages/core)、词典 [`packages/dictionary`](packages/dictionary)、模型审核 [`packages/llm`](packages/llm)。
 
 [构建、测试与发布](docs/build-and-release.md)
 

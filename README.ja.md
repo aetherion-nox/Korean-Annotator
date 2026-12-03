@@ -35,7 +35,7 @@
 
 ## 構成
 
-3 つの拡張機能は同じリポジトリで管理し、それぞれ独立してインストール・リリースできます。注釈、辞書、モデル確認の共通処理は以下のパッケージで管理しています。 [`packages/core`](packages/core) · [`packages/dictionary`](packages/dictionary) · [`packages/llm`](packages/llm)
+3 つの拡張機能は同じリポジトリで管理し、それぞれ独立してインストール・リリースできます。共通パッケージ：[`packages/core`](packages/core) · [`packages/dictionary`](packages/dictionary) · [`packages/llm`](packages/llm)。
 
 [ビルド・テスト・リリース](docs/build-and-release.md)
 

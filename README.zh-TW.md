@@ -35,7 +35,7 @@
 
 ## 架構
 
-三個擴充功能獨立安裝和發布，原始碼共用同一個儲存庫。標註、詞典和模型複核分別由下列套件處理： [`packages/core`](packages/core) · [`packages/dictionary`](packages/dictionary) · [`packages/llm`](packages/llm)
+三個擴充功能獨立安裝和發布，原始碼共用同一個儲存庫。共用三個主要模組：標註核心 [`packages/core`](packages/core)、詞典 [`packages/dictionary`](packages/dictionary)、模型複核 [`packages/llm`](packages/llm)。
 
 [建置、測試與發布](docs/build-and-release.md)
 

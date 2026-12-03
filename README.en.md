@@ -35,7 +35,7 @@ After importing a dictionary, basic annotation runs locally without an API. Use 
 
 ## Architecture
 
-Three independently installed and released extensions share one repository. Annotation, dictionary handling and model review are maintained in [`packages/core`](packages/core) · [`packages/dictionary`](packages/dictionary) · [`packages/llm`](packages/llm)
+Three independently installed and released extensions share one repository. The shared packages are [`packages/core`](packages/core), [`packages/dictionary`](packages/dictionary), and [`packages/llm`](packages/llm).
 
 [Build, test and release](docs/build-and-release.md)
 

@@ -35,7 +35,7 @@
 
 ## 구조
 
-세 확장 프로그램은 하나의 저장소에서 관리하지만 설치와 릴리스는 각각 독립적입니다. 공통 주석, 사전, 모델 검토는 다음 패키지에서 관리합니다. [`packages/core`](packages/core) · [`packages/dictionary`](packages/dictionary) · [`packages/llm`](packages/llm)
+세 확장 프로그램은 하나의 저장소에서 관리하지만 설치와 릴리스는 각각 독립적입니다. 공통 패키지: [`packages/core`](packages/core) · [`packages/dictionary`](packages/dictionary) · [`packages/llm`](packages/llm).
 
 [빌드·테스트·릴리스](docs/build-and-release.md)
 
