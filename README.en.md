@@ -46,3 +46,7 @@ Thanks to the Kiwi, Pyodide, and fflate projects, and to Korea’s National Inst
 Thanks to [Arrow36 / Hangul-Hanja-mixed-script](https://github.com/Arrow36/Hangul-Hanja-mixed-script). This project incorporates and adapts parts of its Korean Hanja conversion and dictionary-processing code. The reused code remains subject to GPL-3.0.
 
 [Third-party notices](packages/shared/THIRD_PARTY_NOTICES.md) · [Arrow36 license](packages/shared/third_party/Arrow36-LICENSE.txt)
+
+## License
+
+The project’s own source code is licensed under the [GNU GPL, version 3 only](LICENSE). Third-party components and dictionary data remain under their respective licenses.

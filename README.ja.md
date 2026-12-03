@@ -46,3 +46,7 @@ Kiwi、Pyodide、fflate の各プロジェクトと、『韓国語基礎辞典�
 [Arrow36 / Hangul-Hanja-mixed-script](https://github.com/Arrow36/Hangul-Hanja-mixed-script) に感謝します。本プロジェクトは、同プロジェクトの韓国語の漢字変換・辞書処理コードの一部を利用し、改変しています。再利用したコードには GPL-3.0 が適用されます。
 
 [第三者の告知](packages/shared/THIRD_PARTY_NOTICES.md) · [Arrow36 のライセンス](packages/shared/third_party/Arrow36-LICENSE.txt)
+
+## ライセンス
+
+本プロジェクト独自のソースコードは [GNU GPL バージョン 3 のみ](LICENSE)で提供されます。第三者のコンポーネントと辞書データには、それぞれのライセンスが適用されます。

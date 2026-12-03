@@ -46,3 +46,7 @@ Kiwi, Pyodide, fflate 프로젝트와 《한국어기초사전》을 편찬한 �
 [Arrow36 / Hangul-Hanja-mixed-script](https://github.com/Arrow36/Hangul-Hanja-mixed-script)에 감사드립니다. 이 프로젝트는 해당 프로젝트의 한국어 한자 변환 및 사전 처리 코드 일부를 가져와 수정했습니다. 재사용한 코드에는 GPL-3.0이 적용됩니다.
 
 [제3자 고지](packages/shared/THIRD_PARTY_NOTICES.md) · [Arrow36 라이선스](packages/shared/third_party/Arrow36-LICENSE.txt)
+
+## 라이선스
+
+이 프로젝트의 자체 소스 코드는 [GNU GPL 버전 3에 한해](LICENSE) 제공됩니다. 제3자 구성 요소와 사전 데이터에는 각각의 라이선스가 적용됩니다.

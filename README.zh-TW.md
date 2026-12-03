@@ -46,3 +46,7 @@
 感謝 [Arrow36 / Hangul-Hanja-mixed-script](https://github.com/Arrow36/Hangul-Hanja-mixed-script)。本專案沿用並改編其中部分韓語漢字轉換及詞典處理程式碼；沿用的程式碼仍受 GPL-3.0 條款約束。
 
 [第三方聲明](packages/shared/THIRD_PARTY_NOTICES.md) · [Arrow36 授權條款](packages/shared/third_party/Arrow36-LICENSE.txt)
+
+## 授權條款
+
+本專案自有原始碼採用 [GNU GPL‑3.0（僅第 3 版）](LICENSE)。第三方元件與詞典資料仍適用各自的授權條款。
