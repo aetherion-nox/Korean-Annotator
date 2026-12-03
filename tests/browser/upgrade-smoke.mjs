@@ -42,12 +42,14 @@ try{
  const installedOld=await install(oldZip);
  const legacy=await launch();
  assert.equal(legacy.manifest.version,installedOld.version);
+ assert.equal(legacy.manifest.name,installedOld.name,'The original extension must display its packaged name');
  await legacy.worker.evaluate(async prefs=>await chrome.storage.local.set(prefs),preferences);
  await context.close(); context=null;
  const expected=await install(newZip);
  const migrated=await launch();
  assert.equal(migrated.id,legacy.id,'Replacing files in the same directory must preserve extension ID');
- assert.equal(migrated.manifest.name,legacy.manifest.name,'Preserve separately installed product identity');
+ // Display names can change independently of the ID and saved settings.
+ assert.equal(migrated.manifest.name,expected.name,'The upgraded extension must display its packaged name');
  assert.equal(migrated.manifest.version,expected.version);
  assert.deepEqual(await migrated.worker.evaluate(keys=>chrome.storage.local.get(keys),Object.keys(preferences)),preferences);
  const tab=await context.newPage();
