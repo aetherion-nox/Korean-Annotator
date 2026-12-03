@@ -6,7 +6,7 @@
 
 ![从实际导出的 EPUB 截取的页面；文章为原创韩语样本。](../../docs/screenshots/epub-annotation.png)
 
-从实际导出的 EPUB 截取的页面；文章为原创韩语样本。
+从实际导出的 EPUB 截取的页面；文章为原创韩语样本。 [查看同一页标注前的原文](../../docs/screenshots/epub-original.png)。
 
 ## 功能
 

@@ -8,7 +8,7 @@
 
 ![网页版以原创韩语短文展示汉字和外来语词源。](../../docs/screenshots/web-annotation.png)
 
-网页版以原创韩语短文展示汉字和外来语词源。
+网页版以原创韩语短文展示汉字和外来语词源。 [查看同一页标注前的原文](../../docs/screenshots/web-original.png)。
 
 ## 功能
 
