@@ -111,7 +111,17 @@ try{
    });
    const modes=panel.locator('#loanwordDisplay');
    const reading=tab.locator('#loanword-fixture > rt');
-   function rootMode(mode){return tab.waitForFunction(m=>document.documentElement.getAttribute('data-kra-loanword-display')===m,mode);}
+   async function rootMode(mode){
+    // The settings tab can be in front of the annotated page. Chromium
+    // throttles requestAnimationFrame in the background, so poll by interval.
+    await panel.waitForFunction(async m=>(await chrome.storage.local.get('annotationAppearance')).annotationAppearance?.loanwordDisplay===m,mode,{polling:100,timeout:10000});
+    try{
+     await tab.waitForFunction(m=>document.documentElement.getAttribute('data-kra-loanword-display')===m,mode,{polling:100,timeout:10000});
+    }catch(error){
+     const applied=await tab.locator('html').getAttribute('data-kra-loanword-display');
+     throw new Error('Saved loanword mode '+mode+' did not reach the page (applied: '+applied+')',{cause:error});
+    }
+   }
    await modes.selectOption('never');
    await rootMode('never');
    assert.equal(await seen.isVisible(),false);
