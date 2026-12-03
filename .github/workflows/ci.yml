@@ -1,49 +1,66 @@
-name: Annotator regression and build
-
+name: Capture genuine Annotator previews
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.products.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - id: products
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          python3 - <<'PY'
-          import json, os, subprocess
-          all_products = ["web", "epub", "srt"]
-          base, head = os.environ["BASE"], os.environ["HEAD"]
-          changed = subprocess.run(["git", "diff", "--name-only", "-z", base, head],
-                                   capture_output=True, text=True) if base else None
-          result = all_products
-          if changed is not None and changed.returncode == 0:
-              paths = [p for p in changed.stdout.split("\0") if p]
-              if paths and all(any(p.startswith(f"apps/{app}/") for app in all_products) for p in paths):
-                  result = [app for app in all_products if any(p.startswith(f"apps/{app}/") for p in paths)]
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              print("matrix=" + json.dumps(result), file=out)
-          PY
-  validate:
-    uses: ./.github/workflows/product.yml
-    needs: changes
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
     strategy:
       fail-fast: false
       matrix:
-        product: ${{ fromJSON(needs.changes.outputs.matrix) }}
-    with:
-      product: ${{ matrix.product }}
-
+        product: [web, epub, srt]
+    env:
+      PRODUCT: ${{ matrix.product }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check this is the temporary capture branch
+        run: test "$GITHUB_REF_NAME" = docs/real-annotator-previews
+      - name: Install Chromium and Korean fonts
+        run: |
+          npm ci --prefix tests/browser --ignore-scripts --no-audit --no-fund
+          npm exec --prefix tests/browser -- playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Download and verify unmodified official release
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$PRODUCT" in
+            web) tag=web-v2.0.2; name=Korean-Web-Annotator-v2.0.2.zip; sha=d820a874ec561d4e308f90bc5cc597256627fafdb23897b32a5cd43840e55024;;
+            epub) tag=epub-v2.0.0; name=Korean-EPUB-Annotator-v2.0.0.zip; sha=476bf63dd7e0ffc7c3e3cfc77313d8c7b5d5ede7bc6c66b5023992d475379aad;;
+            srt) tag=srt-v2.0.0; name=Korean-SRT-Annotator-v2.0.0.zip; sha=c26b6caa600a48aaa5440c84f24b3f7f5bdd592be65161f201ac7a76f6fa1eb5;;
+          esac
+          mkdir -p "$RUNNER_TEMP/kra" out/previews
+          base="https://github.com/aetherion-nox/Korean-Annotator/releases/download/$tag"
+          curl -fsSL --retry 3 "$base/$name" -o "$RUNNER_TEMP/kra/$name"
+          echo "$sha  $RUNNER_TEMP/kra/$name" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/kra/$name" -d "$RUNNER_TEMP/kra"
+          echo "EXTENSION_DIR=$RUNNER_TEMP/kra/${name%-v*}" >> "$GITHUB_ENV"
+          echo "RELEASE_ZIP=$RUNNER_TEMP/kra/$name" >> "$GITHUB_ENV"
+          if [[ "$PRODUCT" != epub ]]; then
+            curl -fsSL --retry 3 "https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/hanja_dict.zip" -o "$RUNNER_TEMP/kra/hanja_dict.zip"
+            echo 'd41b9ac1fb9119d9fe5cd2db7c7e6bf77a4563240e75c2f5ea0ccf85c490fb6d' " $RUNNER_TEMP/kra/hanja_dict.zip" | sha256sum -c -
+            echo "HANJA_ZIP=$RUNNER_TEMP/kra/hanja_dict.zip" >> "$GITHUB_ENV"
+            echo "SRT_DICTIONARY_PATH=$RUNNER_TEMP/kra/hanja_dict.zip" >> "$GITHUB_ENV"
+          fi
+      - name: Capture from the running product UI
+        shell: bash
+        run: |
+          case "$PRODUCT" in
+            web) node tests/browser/capture-web.mjs out/previews;;
+            epub) node tests/browser/capture-epub.mjs "$RELEASE_ZIP" out/previews;;
+            srt) node tests/browser/capture-srt.mjs;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "${{ matrix.product }}-real-screenshots"
+          path: out/previews/
+          if-no-files-found: warn
+          retention-days: 7
