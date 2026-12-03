@@ -1,0 +1,15 @@
+# Migration compatibility audit
+
+This document records pre-version-bump implementation differences, not release certification.
+
+- Common engine is based on the Web v1.1.36 branch; the three pinned Python engines were byte-identical. Shared files are materialized at their existing extension paths before test and packaging, preserving relative module references, page origins, and extension storage names.
+- Web alone uses nearby paragraph cache fallback gated by article URL identity, injected webpage fragments, live frame coordination, and live Ruby display controls. The article cache path is disabled when no identity is provided. Web and SRT share ordinary review continuation.
+- EPUB explicitly supplies document traversal metadata and book review capabilities: whole-book preflight gate, per-book provider semaphore, citation-only glossary checkpoints, durable accepted/rejected review checkpoints, deterministic render scope, and manual/API/null closeout. These must not be discarded in the ordinary workflow.
+- SRT supplies secondary subtitle evidence, aligned by time; this evidence is model-only and is part of its review cache key. Source analysis and dictionary boundaries do not read translated lines. SRT remains independent of EPUB and web pages.
+- Preserve different manifests, extension names, paths, and Chromium extension storage schemas by packaging per product. Configuration migration assumes replacement in the original unpacked extension directory rather than a second folder or a different signing identity.
+- Use original trusted release assets as sources for the Python/WASM runtime and existing product artwork. These archives need mirrored or otherwise secured access before privatization. The old release CI does not use signing keys; GitHub Release permissions and runtime assets are required.
+- Non-merged legacy testing fixtures are retained, but old all-tests commands already have failures. Do not treat the old CI's narrower checks as proof of complete regressions.
+
+- Updated contract tests from EPUB/SRT that previously expected a blanket name-origin veto to the verified Web-baseline behavior already implemented in the old file products: exact dictionary readings stay dictionary-backed, optional direct origins remain unverified, and partial protected name boundaries and non-enabled modes remain vetoes. Captured legacy suites already failed those older expectations before migration.
+- Scope browser frame/DOM continuation checks to Web and the retained EPUB browser fixture, with equivalent file-bound SRT checks for confirmed-only partial exports, stale source coordinates, rollback, and replay. No shared protocol or product test is globally skipped.
+- Author Hanja learned from bracket annotations is session-only. A focused regression using the actual pooled model protocol exposed a preexisting path that persisted those review keys. The shared review pipeline now excludes such paragraphs from durable review-cache lookup and insertion without changing global dictionary storage or EPUB's explicit book checkpointing.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>韩语 SRT 字幕标注</title><link rel="icon" href="icons/icon32.png"><link rel="stylesheet" href="srt.css"></head>
+<body><main>
+<header><div class="brand"><img src="icons/icon48.png" width="48" height="48" alt=""><div><h1>韩语 SRT 字幕标注</h1><p>汉字与外来语，随字幕一起看。</p></div></div><button id="settings" type="button">词典 / API 设置</button></header>
+<section class="card"><h2>1. 导入字幕</h2><p>支持纯韩语及双语 SRT。只分析韩语，保留其他语言、时间轴、换行和字幕样式。</p>
+<div class="file-row"><label class="file-label">选择 SRT 文件<input id="subtitleFile" type="file" accept=".srt,application/x-subrip,text/plain"></label><label>输入编码<select id="encoding"><option value="auto">自动（UTF-8 / UTF-16 / CP949）</option><option value="utf-8">UTF-8</option><option value="euc-kr">CP949 / EUC-KR</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option></select></label></div>
+<label class="hint"><input id="filterUntimedLines" type="checkbox" checked> 过滤无时间轴的行（默认开启，导出时也删除）</label>
+<p class="hint">过滤字幕条目外的说明、署名等文字；时间轴下的多行字幕正文会保留。切换后会重新导入当前文件。</p>
+<label class="hint"><input id="useBilingualReference" type="checkbox" checked> 自动识别韩语＋其他语言双语字幕，让大模型参考其中的其他语言（默认开启）</label>
+<p class="hint">同一条字幕内有独立的韩语和其他语言台词时，后者仅作为语义参考；始终只标注韩语。中文译文的汉字不能直接当作韩语词源。关闭此项后仍可单独导入外部辅助字幕。</p>
+<div class="auxiliary-upload">
+<p><strong>可选：导入其他语言的辅助字幕</strong></p>
+<p class="hint">例如同一集的中文、英文或日文 SRT。只用于帮助模型理解剧情和词义，不参与韩语分词、修改或导出。时间轴无需逐条吻合，程序按附近时间窗口匹配。</p>
+<div class="file-row"><label>辅助字幕 SRT<input id="referenceFile" type="file" accept=".srt,application/x-subrip,text/plain"></label>
+<label>辅助字幕编码<select id="referenceEncoding"><option value="auto">自动（优先 UTF-8）</option><option value="utf-8">UTF-8</option><option value="gb18030">简中 GBK / GB18030</option><option value="big5">繁中 Big5</option><option value="shift_jis">日文 Shift-JIS</option><option value="euc-kr">韩文 CP949</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option></select></label>
+<label>时间校正（秒）<input id="referenceOffsetSeconds" type="number" value="0" step="0.5" min="-3600" max="3600" aria-label="辅助字幕时间校正秒数"></label>
+<button id="clearReference" type="button">移除辅助字幕</button></div>
+<p class="hint">偏移为 0 时直接按附近时间匹配；正数使辅助字幕相对韩语字幕向后移动。台词只作近似参考，不能直接当作汉字读音或词源证据。</p>
+<p id="referenceInfo" class="hint" role="status">未使用辅助字幕（可选，不影响正常韩语标注）。</p>
+</div>
+<p id="fileInfo" role="status">尚未导入字幕。首次使用请先在设置中导入词典。</p>
+</section>
+<section class="card"><h2>2. 标注并导出</h2>
+<div class="toggles"><label><input id="hanja" type="checkbox" checked> 汉字词 / 混杂词：經濟(경제)</label><label><input id="loanword" type="checkbox" checked> 外来语：컴퓨터(computer)</label></div>
+<p class="hint">可在设置中调整实验性词源补全与 LLM 智能分词修复；不安全或不存在的词源保留原韩语。汉字读音校验仅针对模型直接填写的实验性词源，默认关闭。括注词源可供后续字幕审核参考，时间轴与原文字样保持不变。</p>
+<p class="hint">括号紧贴对应词干，助词和词尾留在原位；混杂词按部分标注，如 게임(game)機(기)。沿用设置中的本地词典、模型审核与手动聊天模式。未确定的词保留原文。</p>
+<div class="toggles" id="maskDictionarySensesRow" hidden style="display:none"><label title="不向模型提供词典义项，不使用词典直接转换；仍在本地排除主词典确认的固有词，保留原文明确括注。"><input id="maskDictionarySenses" type="checkbox"> 屏蔽词典义项（仅实验性词源补全）</label></div>
+<div class="toggles" aria-label="缓存设置"><label><input id="forceRegenerate" type="checkbox"> 本次忽略缓存，重新分析文本</label><label id="persistentForceRow" hidden><input id="persistentForceRegenerate" type="checkbox"> 忽略缓存，重新分析文本</label></div>
+<p class="hint">临时选项退出浏览器后恢复关闭；持久选项跨会话保留。下一次开始标注时生效，不清除已有缓存。</p>
+<details><summary>缓存容量与保留设置</summary><label>每类缓存上限 <input id="annotationCacheLimit" type="number" min="1" max="10000" step="1" value="1000"></label><p class="hint">本地与模型审核各默认 1000 条。</p><label><input id="clearCacheOnExit" type="checkbox"> 退出浏览器后清除缓存</label></details>
+<div class="buttons"><button id="start" class="primary" disabled>开始标注</button><button id="cancel" disabled>停止</button><button id="download" disabled>下载标注 SRT</button></div>
+<progress id="progress" max="100" value="0" aria-label="字幕处理进度"></progress><p id="status" role="status" aria-live="polite">等待导入。</p>
+<div class="stats"><span>本地确定 <b id="localCount">0</b></span><span>待审核 <b id="pendingCount">0</b></span><span>模型解决 <b id="modelCount">0</b></span><span>未解决 <b id="unresolvedCount">0</b></span></div>
+</section>
+<section id="reviewPause" class="card" hidden><h2>还有未完成的模型审核</h2>
+<p>剩余 <strong id="reviewPauseCount">0</strong> 个目标未得到有效答案。已经验证的答案会保留，请选择如何处理剩余目标。</p>
+<p class="hint">可以先导出此刻本地与已经正式应用的模型结果，不包括尚未确认的模型流式预览；导出不会中断后续审核。</p>
+<div class="buttons"><button id="downloadConfirmed" type="button">下载当前部分结果 SRT</button><button id="continueApi" type="button">继续 API 审核</button><button id="continueManual" type="button">改用手动审核</button><button id="continueNull" type="button">剩余全部按 null 保留原文</button></div></section>
+<section id="manual" class="card" hidden><h2>手动聊天审核 <span id="batchLabel"></span></h2><p>复制本批提示词给模型，再粘贴或导入模型返回的完整 JSON（可以仅为 t/c 数组，也可省略 batch_id）。粘贴完整 JSON 后会自动校验与应用，无需点击按钮。等待无固定超时；保留本页面即可。若部分答案无效，会保留已校验项并将提示词更新为仅包含待补交的目标，完成后自动继续下一批。</p>
+<label>本批提示词<textarea id="prompt" rows="7" readonly></textarea></label><div class="buttons"><button id="copyPrompt">复制提示词</button><button id="exportPrompt">下载提示词 TXT</button><label class="answer-file">导入答案 JSON / TXT<input id="answerFile" type="file" accept=".json,.txt,application/json,text/plain"></label></div>
+<label>本批模型结果<textarea id="answer" rows="6" placeholder='{"batch_id":"…","results":[{"t":"t0","c":"p0"},{"t":"t1","c":null}]}'></textarea></label><button id="submitAnswer" class="primary">校验并应用本批结果</button><p id="manualStatus" role="status"></p></section>
+<section class="card"><div class="preview-head"><h2>字幕预览</h2><label>预览前 <select id="previewLimit"><option value="30">30</option><option value="100">100</option><option value="0">全部</option></select> 条</label></div><div class="preview-grid"><div><h3>原字幕</h3><pre id="original">导入后显示原字幕。</pre></div><div><h3>标注结果</h3><pre id="output">标注结果将显示在这里。</pre></div></div><p class="hint">导出为 UTF-8 SRT。停止或出错后，可下载已经确认的部分结果。</p></section>
+<details class="card"><summary>运行日志</summary><pre id="logs"></pre></details>
+</main><script type="module" src="srt-page.js"></script><script type="module" src="dictionary-mask-settings.js"></script></body></html>

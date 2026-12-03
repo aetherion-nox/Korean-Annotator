@@ -1,0 +1,1036 @@
+{
+  "packages/shared/THIRD_PARTY_NOTICES.md": {
+    "target": "THIRD_PARTY_NOTICES.md",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/annotation-event.js": {
+    "target": "annotation-event.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/api-log-export.js": {
+    "target": "api-log-export.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/api-profiles.js": {
+    "target": "api-profiles.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/browser-engine-host.js": {
+    "target": "browser-engine-host.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/browser-engine.js": {
+    "target": "browser-engine.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/browser-storage.js": {
+    "target": "browser-storage.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/browser-worker.js": {
+    "target": "browser-worker.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/clipboard.js": {
+    "target": "clipboard.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/context-menu-state.js": {
+    "target": "context-menu-state.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/dictionary-mask-settings.js": {
+    "target": "dictionary-mask-settings.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/engine-defaults.js": {
+    "target": "engine-defaults.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/engine-page.html": {
+    "target": "engine-page.html",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/engine-page.js": {
+    "target": "engine-page.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/engine-preload.js": {
+    "target": "engine-preload.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/experimental-hanja-diagnostics.js": {
+    "target": "experimental-hanja-diagnostics.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/feature-settings.js": {
+    "target": "feature-settings.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/hanja-reading-check.js": {
+    "target": "hanja-reading-check.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/hanja-reading-data.js": {
+    "target": "hanja-reading-data.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/inline-hanja-evidence.js": {
+    "target": "inline-hanja-evidence.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/kiwi-manager.js": {
+    "target": "kiwi-manager.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/local-engine.js": {
+    "target": "local-engine.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/manual-answer-format.js": {
+    "target": "manual-answer-format.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/mixed-origin-alignment.js": {
+    "target": "mixed-origin-alignment.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/model-catalog.js": {
+    "target": "model-catalog.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/model-stream.js": {
+    "target": "model-stream.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/no-dictionary-analysis.js": {
+    "target": "no-dictionary-analysis.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/options.css": {
+    "target": "options.css",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/options.html": {
+    "target": "options.html",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/options.js": {
+    "target": "options.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/partial-review-json.js": {
+    "target": "partial-review-json.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/personal-dictionary-settings.js": {
+    "target": "personal-dictionary-settings.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/personal-dictionary.js": {
+    "target": "personal-dictionary.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/provider-adapter.js": {
+    "target": "provider-adapter.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/provider-config.js": {
+    "target": "provider-config.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/provider-directory.js": {
+    "target": "provider-directory.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/provider-registry.js": {
+    "target": "provider-registry.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/backend/analysis.py": {
+    "target": "python/backend/analysis.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/backend/loanwords.py": {
+    "target": "python/backend/loanwords.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/backend/mixed_origins.py": {
+    "target": "python/backend/mixed_origins.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/backend/name_homographs.py": {
+    "target": "python/backend/name_homographs.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/backend/offsets.py": {
+    "target": "python/backend/offsets.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/backend/orthographic_aliases.py": {
+    "target": "python/backend/orthographic_aliases.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/backend/proper_nouns.py": {
+    "target": "python/backend/proper_nouns.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/backend/spaced_phrases.py": {
+    "target": "python/backend/spaced_phrases.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/app/__init__.py": {
+    "target": "python/backend/upstream/app/__init__.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/app/database.py": {
+    "target": "python/backend/upstream/app/database.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/app/schema.py": {
+    "target": "python/backend/upstream/app/schema.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/app/services/__init__.py": {
+    "target": "python/backend/upstream/app/services/__init__.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/app/services/converter.py": {
+    "target": "python/backend/upstream/app/services/converter.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/app/services/dictionary.py": {
+    "target": "python/backend/upstream/app/services/dictionary.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/app/services/disambiguation.py": {
+    "target": "python/backend/upstream/app/services/disambiguation.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/app/services/quantity.py": {
+    "target": "python/backend/upstream/app/services/quantity.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/app/services/tokenizer.py": {
+    "target": "python/backend/upstream/app/services/tokenizer.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/app/services/usage.py": {
+    "target": "python/backend/upstream/app/services/usage.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/scripts/__init__.py": {
+    "target": "python/backend/upstream/scripts/__init__.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/dictionary/python/backend/upstream/scripts/import_dictionary.py": {
+    "target": "python/backend/upstream/scripts/import_dictionary.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/browser-support/aiosqlite.py": {
+    "target": "python/browser-support/aiosqlite.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/browser-support/browser_bridge.py": {
+    "target": "python/browser-support/browser_bridge.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/python/browser-support/kiwipiepy.py": {
+    "target": "python/browser-support/kiwipiepy.py",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/qwen-api.js": {
+    "target": "qwen-api.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/repair-validation-core.js": {
+    "target": "repair-validation-core.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/request-log.js": {
+    "target": "request-log.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/request-timeout.js": {
+    "target": "request-timeout.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/review-pos.js": {
+    "target": "review-pos.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/review-reading-safety.js": {
+    "target": "review-reading-safety.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/schemas/segmentation-repairs.schema.json": {
+    "target": "schemas/segmentation-repairs.schema.json",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/segmentation-repairs.js": {
+    "target": "segmentation-repairs.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/session-cache.js": {
+    "target": "session-cache.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/smart-segmentation-prompt.js": {
+    "target": "smart-segmentation-prompt.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/third_party/Arrow36-LICENSE.txt": {
+    "target": "third_party/Arrow36-LICENSE.txt",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/third_party/Kiwi-LICENSE.txt": {
+    "target": "third_party/Kiwi-LICENSE.txt",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/third_party/Kiwi-build-info.json": {
+    "target": "third_party/Kiwi-build-info.json",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/zip-archive.js": {
+    "target": "zip-archive.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/article-name-consistency.js": {
+    "target": "article-name-consistency.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/shared/engine-settings.js": {
+    "target": "engine-settings.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/experimental-options.js": {
+    "target": "experimental-options.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/kiwi-package.js": {
+    "target": "kiwi-package.js",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "packages/core/kiwi-settings.js": {
+    "target": "kiwi-settings.js",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "packages/core/kiwi-sandbox-client.js": {
+    "target": "kiwi-sandbox-client.js",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "packages/core/kiwi-sandbox.html": {
+    "target": "kiwi-sandbox.html",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "packages/core/kiwi-sandbox.js": {
+    "target": "kiwi-sandbox.js",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "packages/llm/manual-merged-recovery.js": {
+    "target": "manual-merged-recovery.js",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "packages/shared/page-frame-collection.js": {
+    "target": "page-frame-collection.js",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "packages/shared/page-frame-dispatch.js": {
+    "target": "page-frame-dispatch.js",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "packages/llm/stream-result-journal.js": {
+    "target": "stream-result-journal.js",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "packages/shared/tab-annotation-history.js": {
+    "target": "tab-annotation-history.js",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "packages/dictionary/session-hanja-glossary.js": {
+    "target": "session-hanja-glossary.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/paragraph-plan.js": {
+    "target": "paragraph-plan.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/text-chunks.js": {
+    "target": "text-chunks.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/batch-budget.js": {
+    "target": "batch-budget.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/review-cache.js": {
+    "target": "review-cache.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/review-payload.js": {
+    "target": "review-payload.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/manual-review.js": {
+    "target": "manual-review.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/choice-review.js": {
+    "target": "choice-review.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/epub-api-concurrency.js": {
+    "target": "epub-api-concurrency.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/epub-choice-correction.js": {
+    "target": "epub-choice-correction.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/llm/epub-rejection-feedback.js": {
+    "target": "epub-rejection-feedback.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "packages/core/annotation-pipeline.js": {
+    "target": "annotation-pipeline.js",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/manual-optional-batch-id.test.mjs": {
+    "target": "tests/manual-optional-batch-id.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/review-pos.test.mjs": {
+    "target": "tests/review-pos.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/nonexistent-indexed-choices.test.mjs": {
+    "target": "tests/nonexistent-indexed-choices.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.54-discard-invalid-results.test.mjs": {
+    "target": "tests/v1.1.56.54-discard-invalid-results.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.55-missing-as-null.test.mjs": {
+    "target": "tests/v1.1.56.55-missing-as-null.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.56-duplicate-answer-invalid.test.mjs": {
+    "target": "tests/v1.1.56.56-duplicate-answer-invalid.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.57-filter-malformed-before-duplicate.test.mjs": {
+    "target": "tests/v1.1.56.57-filter-malformed-before-duplicate.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.58-identical-duplicates.test.mjs": {
+    "target": "tests/v1.1.56.58-identical-duplicates.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/startup-progress.test.mjs": {
+    "target": "tests/startup-progress.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/import-db-no-copy.test.mjs": {
+    "target": "tests/import-db-no-copy.test.mjs",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "tests/shared/lazy-conditional-review-prompts.test.mjs": {
+    "target": "tests/lazy-conditional-review-prompts.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/manual-continuation.test.mjs": {
+    "target": "tests/manual-continuation.test.mjs",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "tests/shared/unsafe-origins-null-fallback.test.mjs": {
+    "target": "tests/unsafe-origins-null-fallback.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/dictionary-proven-person-hanja.test.mjs": {
+    "target": "tests/dictionary-proven-person-hanja.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.2.5-equivalent-pools-partial-recovery.test.mjs": {
+    "target": "tests/v1.2.5-equivalent-pools-partial-recovery.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/cross-frame-offline-recovery.test.mjs": {
+    "target": "tests/cross-frame-offline-recovery.test.mjs",
+    "products": [
+      "web",
+      "epub"
+    ]
+  },
+  "tests/shared/pooled-wire-fixture.mjs": {
+    "target": "tests/pooled-wire-fixture.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.43-inline-hanja.test.mjs": {
+    "target": "tests/v1.1.56.43-inline-hanja.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.44-session-hanja-glossary.test.mjs": {
+    "target": "tests/v1.1.56.44-session-hanja-glossary.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.45-forward-only-hanja.test.mjs": {
+    "target": "tests/v1.1.56.45-forward-only-hanja.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.49-manual-api-parity.test.mjs": {
+    "target": "tests/v1.1.56.49-manual-api-parity.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.53-partial-dictionary-retry.test.mjs": {
+    "target": "tests/v1.1.56.53-partial-dictionary-retry.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/atomic-segmentation-contract.test.mjs": {
+    "target": "tests/atomic-segmentation-contract.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/chunk-review.test.mjs": {
+    "target": "tests/chunk-review.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/compact-null-protocol.test.mjs": {
+    "target": "tests/compact-null-protocol.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/null-only-origin-protocol.test.mjs": {
+    "target": "tests/null-only-origin-protocol.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/smart-segmentation.test.mjs": {
+    "target": "tests/smart-segmentation.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/v1.1.56.60-semantic-origin-prompt.test.mjs": {
+    "target": "tests/v1.1.56.60-semantic-origin-prompt.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/independent-origin-audits.test.mjs": {
+    "target": "tests/independent-origin-audits.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/dictionary-origin-priority.test.mjs": {
+    "target": "tests/dictionary-origin-priority.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/experimental-single-response.test.mjs": {
+    "target": "tests/experimental-single-response.test.mjs",
+    "products": [
+      "web",
+      "epub",
+      "srt"
+    ]
+  },
+  "tests/shared/cross-frame-pool-partition.test.mjs": {
+    "target": "tests/cross-frame-pool-partition.test.mjs",
+    "products": [
+      "web",
+      "epub"
+    ]
+  }
+}

@@ -1,0 +1,166 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {cp, mkdtemp, readFile, readdir, rm} from 'node:fs/promises';
+import {basename, join, resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createServer} from 'node:http';
+import {chromium} from 'playwright';
+
+const [product,oldArg,newArg]=process.argv.slice(2),oldZip=resolve(oldArg),newZip=resolve(newArg);
+assert.ok(['web','epub','srt'].includes(product));
+assert.notEqual(oldZip,newZip);
+const work=await mkdtemp(join(tmpdir(),'kra-browser-smoke-'));
+const installed=join(work,'installed'),profile=join(work,'profile');
+const fixture='경제(經濟) 관련 용어를 검토합니다.';
+const preferences={progressiveAnnotation:true,nameProtection:false,migrationSmokeMarker:'before-upgrade'};
+const scriptErrors=[];
+const capture=page=>page.on('pageerror',error=>scriptErrors.push(error.message));
+async function install(zip){
+ const folder=await mkdtemp(join(work,'extract-'));
+ execFileSync('unzip',['-q',zip,'-d',folder]);
+ const dirs=await readdir(folder,{withFileTypes:true});
+ assert.equal(dirs.length,1); assert.ok(dirs[0].isDirectory());
+ const path=join(folder,dirs[0].name);
+ const manifest=JSON.parse(await readFile(join(path,'manifest.json'),'utf8'));
+ await rm(installed,{force:true,recursive:true});
+ await cp(path,installed,{recursive:true});
+ return manifest;
+}
+
+let context,server;
+async function launch(){
+ context=await chromium.launchPersistentContext(profile,{
+  channel:'chromium',headless:true,
+  ...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{}),
+  args:[`--disable-extensions-except=${installed}`,`--load-extension=${installed}`]
+ });
+ const worker=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:15000});
+ const manifest=await worker.evaluate(()=>chrome.runtime.getManifest());
+ return {worker,manifest,id:new URL(worker.url()).host};
+}
+try{
+ const installedOld=await install(oldZip);
+ const legacy=await launch();
+ assert.equal(legacy.manifest.version,installedOld.version);
+ await legacy.worker.evaluate(async prefs=>await chrome.storage.local.set(prefs),preferences);
+ await context.close(); context=null;
+ const expected=await install(newZip);
+ const migrated=await launch();
+ assert.equal(migrated.id,legacy.id,'Replacing files in the same directory must preserve extension ID');
+ assert.equal(migrated.manifest.name,legacy.manifest.name,'Preserve separately installed product identity');
+ assert.equal(migrated.manifest.version,expected.version);
+ assert.deepEqual(await migrated.worker.evaluate(keys=>chrome.storage.local.get(keys),Object.keys(preferences)),preferences);
+ const tab=await context.newPage();
+ capture(tab);
+ if(product==='web'){
+  if (migrated.manifest.version !== '2.0.0') {
+   const panel=await context.newPage();
+   capture(panel);
+   const width=async()=>await panel.evaluate(()=>({
+    panel:Math.round(document.querySelector('main').getBoundingClientRect().width),
+    document:document.documentElement.scrollWidth,
+    viewport:window.innerWidth,
+   }));
+   await panel.setViewportSize({width:1000,height:800});
+   await panel.goto(`chrome-extension://${migrated.id}/popup.html`);
+   assert.equal((await width()).panel,420,'Desktop outer annotation pane should be 420 CSS px');
+   await panel.setViewportSize({width:320,height:640});
+   for(const locale of ['zh-CN','zh-TW','en','ja','ko']){
+    await panel.locator('#uiLocale').selectOption(locale);
+    await panel.waitForFunction(l=>document.documentElement.lang===l,locale);
+    const measured=await width();
+    assert.equal(measured.panel,320,`Compact layout width: ${locale}`);
+    assert.ok(measured.document<=measured.viewport,`Horizontal overflow: ${locale}`);
+   }
+   await panel.close();
+   console.log('PASS web outer settings layout: 420 px desktop, 320 px without overflow in all five languages');
+  }
+  server=createServer((_req,res)=>{
+   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+   res.end(`<!doctype html><html lang="ko"><body><article><p>${fixture}</p></article></body></html>`);
+  });
+  await new Promise(ready=>server.listen(0,'127.0.0.1',ready));
+  const url=`http://127.0.0.1:${server.address().port}/`;
+  await tab.goto(url,{waitUntil:'load'});
+  const {ping,ready}=await migrated.worker.evaluate(async u=>{
+   const tab=(await chrome.tabs.query({})).find(t=>t.url===u);
+   let ping;
+   for(let i=0;i<25&&!ping?.ok;i++){
+    try{ping=await chrome.tabs.sendMessage(tab.id,{type:'KRA_PING'});}catch{}
+    if(!ping?.ok)await new Promise(resolve=>setTimeout(resolve,100));
+   }
+   if(!ping?.ok)throw Error('Extension content script did not start.');
+   const ready=await chrome.tabs.sendMessage(tab.id,{type:'START_ANNOTATION',modes:{hanja:true,loanword:false}});
+   return {ping,ready};
+  },url);
+  assert.equal(ping.ok,true);
+  assert.equal(ready?.ok,true,JSON.stringify(ready));
+  assert.equal(ready?.started,true,JSON.stringify(ready));
+  if(migrated.manifest.version==='2.0.2'){
+   const panel=await context.newPage();
+   capture(panel);
+   await panel.goto(`chrome-extension://${migrated.id}/popup.html`);
+   const seen=panel.locator('#annotationAppearancePreview ruby[data-kra-type="loanword"] > rt');
+   await panel.waitForFunction(()=>document.getElementById('annotationAppearancePreview')?.getAttribute('data-kra-loanword-display')==='always');
+   assert.equal(await seen.textContent(),'coffee');
+   await tab.evaluate(()=>{
+    const lane=document.createElement('div');
+    lane.id='loanword-display-fixture';
+    lane.innerHTML='<p style="margin:0;font:22px/normal sans-serif"><ruby id="loanword-fixture" class="kra-ruby" data-kra-type="loanword"><span>컴퓨터</span><rt class="kra-annotation">computer</rt></ruby></p><p id="loanword-plain" style="margin:0;font:22px/normal sans-serif">컴퓨터</p><ruby id="hanja-fixture" class="kra-ruby" data-kra-type="hanja"><span>經濟</span><rt class="kra-annotation">경제</rt></ruby>';
+    document.body.append(lane);
+   });
+   const modes=panel.locator('#loanwordDisplay');
+   const reading=tab.locator('#loanword-fixture > rt');
+   function rootMode(mode){return tab.waitForFunction(m=>document.documentElement.getAttribute('data-kra-loanword-display')===m,mode);}
+   await modes.selectOption('never');
+   await rootMode('never');
+   assert.equal(await seen.isVisible(),false);
+   assert.equal(await reading.isVisible(),false);
+   assert.equal(await tab.locator('#hanja-fixture > rt').isVisible(),true);
+   assert.equal(await tab.locator('#loanword-fixture > span').textContent(),'컴퓨터');
+   const sizes=await tab.evaluate(()=>[document.querySelector('#loanword-display-fixture p').offsetHeight,document.getElementById('loanword-plain').offsetHeight]);
+   assert.equal(sizes[0],sizes[1],'Hidden reading cannot add line height');
+   await modes.selectOption('hover'); await rootMode('hover');
+   await tab.bringToFront();
+   await tab.mouse.move(950,600);
+   const base=tab.locator('#loanword-fixture > span');
+   const hit=await base.boundingBox();
+   assert.ok(hit);
+   const center={clientX:hit.x+hit.width/2,clientY:hit.y+hit.height/2};
+   await tab.mouse.move(center.clientX,center.clientY);
+   await reading.waitFor({state:'visible'});
+   await tab.mouse.move(950,600);
+   await reading.waitFor({state:'hidden'});
+   await base.dispatchEvent('pointerdown',{...center,pointerType:'touch',pointerId:99,isPrimary:true,bubbles:true});
+   await base.dispatchEvent('pointerup',{...center,pointerType:'touch',pointerId:99,isPrimary:true,bubbles:true});
+   await reading.waitFor({state:'visible'});
+   assert.equal(await reading.textContent(),'computer');
+   await panel.bringToFront();
+   await modes.selectOption('always'); await rootMode('always');
+   assert.equal(await reading.isVisible(),true);
+   assert.equal(await tab.locator('#loanword-fixture').getAttribute('data-kra-reading-tapped'),null);
+   await panel.close();
+   console.log('PASS independent loanword origin visibility: default, no-gap hidden, hover and touch, live update');
+  }
+ }else if(product==='epub'){
+  await tab.goto(`chrome-extension://${migrated.id}/epub.html`);
+  await tab.locator('#historyTab').click();
+  await tab.locator('#historyPanel').waitFor({state:'visible'});
+  await tab.locator('#annotateTab').click();
+  await tab.locator('#annotatePanel').waitFor({state:'visible'});
+ }else{
+  await tab.goto(`chrome-extension://${migrated.id}/srt.html`);
+  await tab.locator('#subtitleFile').setInputFiles({
+   name:'browser-smoke.srt',mimeType:'application/x-subrip',
+   buffer:Buffer.from(`1\n00:00:00,000 --> 00:00:03,000\n${fixture}\n\n`)
+  });
+  await tab.waitForFunction(fixture=>document.getElementById('original')?.textContent.includes(fixture),fixture);
+  assert.equal(await tab.locator('#referenceFile').count(),1,'Auxiliary subtitle input remains independently available');
+ }
+ assert.deepEqual(scriptErrors,[]);
+ console.log(`PASS ${product}: ${basename(oldZip)} -> ${basename(newZip)}; entry point loaded and settings retained`);
+}finally{
+ await context?.close();
+ if(server)await new Promise(resolve=>server.close(resolve));
+ await rm(work,{force:true,recursive:true});
+}
