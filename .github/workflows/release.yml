@@ -70,7 +70,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release download build-runtime-v1 -p "$PRODUCT-runtime.zip" -D "$RUNNER_TEMP"
+          python3 scripts/release_inputs.py "$PRODUCT" "$RUNNER_TEMP/$PRODUCT-runtime.zip"
           python3 scripts/build.py "$PRODUCT" --runtime "$RUNNER_TEMP/$PRODUCT-runtime.zip"
       - name: Publish a new official release without replacing history
         shell: bash
@@ -91,8 +91,7 @@ jobs:
             exit 1
           fi
           if [[ "$PRODUCT" == web ]]; then
-            gh release download build-runtime-v1 -p hanja_dict.zip -D dist
-            echo 'd41b9ac1fb9119d9fe5cd2db7c7e6bf77a4563240e75c2f5ea0ccf85c490fb6d  dist/hanja_dict.zip' | sha256sum --check -
+            python3 scripts/release_inputs.py hanja dist/hanja_dict.zip
             files+=(dist/hanja_dict.zip)
           fi
           notes=(--generate-notes)

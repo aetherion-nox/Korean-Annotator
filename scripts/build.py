@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from materialize import ROOT, PRODUCTS, materialize
+from release_inputs import BASELINES
 
 INPUTS = {
     "web": ("Korean-Web-Annotator", "fda598596012679eb33cd7229447372e604f398ca14295e2b4dd9784b96a0c86"),
@@ -20,8 +21,8 @@ INPUTS = {
 def hydrate(archive, expected, stage):
     with archive.open("rb") as handle:
         actual = hashlib.file_digest(handle, "sha256").hexdigest()
-    if actual != expected:
-        raise ValueError(f"Expected trusted runtime ZIP digest {expected}, got {actual}")
+    if actual not in expected:
+        raise ValueError(f"Expected a trusted runtime ZIP digest from {expected}, got {actual}")
     with ZipFile(archive) as source:
         for member in source.infolist():
             parts = PurePosixPath(member.filename).parts
@@ -48,7 +49,7 @@ def hydrate(archive, expected, stage):
 def prepare(product, runtime, stage):
     _, expected = INPUTS[product]
     materialize(product, stage)
-    hydrate(runtime, expected, stage)
+    hydrate(runtime, (BASELINES[product][2], expected), stage)
     if product == "epub":
         args = ["npm", "ci", "--no-audit", "--no-fund", "--ignore-scripts"]
         if os.environ.get("KRA_NPM_CACHE"):

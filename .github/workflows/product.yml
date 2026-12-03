@@ -26,12 +26,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Restore mirrored pinned runtime
+      - name: Fetch the pinned official runtime baseline
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           case "$PRODUCT" in web|epub|srt) ;; *) exit 2;; esac
-          gh release download build-runtime-v1 -p "$PRODUCT-runtime.zip" -D "$RUNNER_TEMP"
+          python3 scripts/release_inputs.py "$PRODUCT" "$RUNNER_TEMP/$PRODUCT-runtime.zip"
       - name: Assemble and verify standalone ZIP
         id: package
         run: |
