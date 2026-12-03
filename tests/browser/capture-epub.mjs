@@ -59,27 +59,53 @@ try{
  const version=await worker.evaluate(()=>chrome.runtime.getManifest().version);
  assert.equal(version,'2.0.0'); evidence.version=version;
  const origin='chrome-extension://'+new URL(worker.url()).host;
- await worker.evaluate(()=>chrome.storage.local.set({enableModelReview:false}));
+ await worker.evaluate(()=>chrome.storage.local.set({enableModelReview:false,manualModelReview:false,reviewAllCandidates:false,experimentalHanja:false,experimentalLoanword:false,smartSegmentation:false,reviewLocalConversions:false}));
+ const logPages=page=>{
+  page.on('pageerror',e=>console.error('PAGEERROR',e.message));
+  page.on('console',m=>{if(m.type()==='error')console.error('BROWSER',m.text());});
+ };
+ const app=await browser.newPage();
+ logPages(app);
+ await app.goto(origin+'/epub.html');
+ await app.locator('#dropZone').waitFor({state:'visible'});
+ await app.evaluate(()=>document.fonts.ready);
+ await app.screenshot({path:join(output,'epub-workspace.png')});
+ evidence.screenshots.push('epub-workspace.png');
+ console.log('WORKSPACE_CAPTURED',await app.locator('#phase').innerText());
+ await app.locator('#settingsTab').click();
+ await app.locator('#annotationAppearancePreview').waitFor({state:'visible'});
+ await app.screenshot({path:join(output,'epub-appearance.png')});
+ evidence.screenshots.push('epub-appearance.png');
+ await app.locator('#annotateTab').click();
+
  const options=await browser.newPage();
+ logPages(options);
  await options.goto(origin+'/options.html');
  await options.locator('#dictionaryFile').setInputFiles(join(work,'demo-dictionary.db'));
  await options.locator('#importDictionary').click();
- await options.waitForFunction(()=>document.querySelector('#dictionaryProgress').hidden&&!document.querySelector('#importDictionary').disabled,{timeout:120000});
+ await options.waitForFunction(()=>document.querySelector('#dictionaryProgress').hidden&&!document.querySelector('#importDictionary').disabled,null,{timeout:60000});
  const state=await options.locator('#engineStatus').innerText();
  evidence.dictionaryStatus=state;
- const app=await browser.newPage();
- await app.goto(origin+'/epub.html');
- const downloadPromise=app.waitForEvent('download',{timeout:180000});
+ console.log('DICTIONARY_STATUS',state);
+ assert.match(state,/Dictionary imported|词典已导入|詞典已匯入|辞書を取り込み済み|사전 가져오기 완료/);
+ await app.bringToFront();
+ const downloadPromise=app.waitForEvent('download',{timeout:95000}).then(saved=>({saved}),error=>({error}));
  await app.locator('#epubFile').setInputFiles(join(work,'Korean reading sample.epub'));
- const saved=await downloadPromise;
+ const progressMonitor=setInterval(async()=>{
+  try{console.log('EPUB_PROGRESS',await app.locator('#phase').innerText(),await app.locator('#status').innerText());}catch{}
+ },5000);
+ const {saved,error}=await downloadPromise.finally(()=>clearInterval(progressMonitor));
+ evidence.appStatus=await app.locator('#status').innerText();
+ evidence.appPercentage=await app.locator('#percentage').innerText();
+ if(error){
+  await app.screenshot({path:join(output,'epub-diagnostic-not-for-docs.png')});
+  throw Error('EPUB export absent: '+evidence.appStatus+' '+evidence.appPercentage,{cause:error});
+ }
  const book=join(work,'annotated.epub');
  await saved.saveAs(book);
  await app.locator('#downloadEpub').waitFor({state:'visible'});
  assert.equal(await app.locator('#downloadEpub').isEnabled(),true);
- evidence.appStatus=await app.locator('#status').innerText();
- evidence.appPercentage=await app.locator('#percentage').innerText();
  await app.screenshot({path:join(output,'epub-workspace.png')});
- evidence.screenshots.push('epub-workspace.png');
  for(const [type,src] of [['before','Korean reading sample.epub'],['after','annotated.epub']]){
   await mkdir(join(work,type));
   execFileSync('unzip',['-q',join(work,src),'-d',join(work,type)]);

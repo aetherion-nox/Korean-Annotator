@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        product: [web, srt]
+        product: [epub]
     env:
       PRODUCT: ${{ matrix.product }}
     steps:
