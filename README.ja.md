@@ -4,26 +4,45 @@
 
 韓国語の文章に、**漢字語の漢字**（경제 → 經濟）や外来語の原語（커피 → coffee）を表示する Chrome / Edge の拡張機能です。韓国語学習や、ハングルと漢字の混用文（국한문혼용）を読むときに使えます。ウェブ、EPUB、SRT はそれぞれ独立してインストールできます。
 
+## 拡張機能を選ぶ
+
+| 拡張機能 | 用途 | ZIP を直接ダウンロード | ガイド |
+| --- | --- | --- | --- |
+| ウェブ版 | 韓国語のウェブページで漢字や外来語の原語を本文に表示します。 | [Web v2.0.2 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/Korean-Web-Annotator-v2.0.2.zip) | [詳しい使い方](apps/web/README.md) |
+| EPUB 版 | 韓国語の電子書籍全体に注釈を付け、章構成を保った EPUB を書き出します。 | [EPUB v2.0.0 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/epub-v2.0.0/Korean-EPUB-Annotator-v2.0.0.zip) | [詳しい使い方](apps/epub/README.md) |
+| SRT 字幕版 | 韓国語・二言語字幕に注釈を付け、タイムコードと他言語の行を残します。 | [SRT v2.0.0 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/srt-v2.0.0/Korean-SRT-Annotator-v2.0.0.zip) | [詳しい使い方](apps/srt/README.md) |
+
 ## ポップアップ辞書との違い
 
 一語ずつ辞書を開く代わりに、文章そのものに注釈が付きます。ハングルを一律に漢字へ変換するのではなく、辞書と文脈を使って語を判別します。端末内の処理には API が不要で、必要に応じてモデルによる確認を使えます。
 
-## 拡張機能を選ぶ
-
-- **[ウェブ版](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/web-v2.0.2)**： 漢字の上に載るハングルと、外来語の上に載る原語は、それぞれ常時表示・マウスオーバーやタップ時のみ表示・非表示を選べます。
-- **[EPUB 版](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/epub-v2.0.0)**：韓国語の EPUB を開き、章ごとに注釈を付けます。元の章構成を保ったまま、新しい EPUB に書き出せます。
-- **[SRT 字幕版](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/srt-v2.0.0)**：`.srt` を読み込み、注釈付き字幕を書き出します。元のタイムコードと他言語の行を保持し、参照用字幕を使って人名などの判定を補助できます。
-
 ## インストールと更新
 
-1. 上のリンクから使いたい拡張機能の ZIP をダウンロードして展開します。
+1. 上の表から必要な ZIP を直接ダウンロードして展開します。
 2. Chrome または Edge の拡張機能管理画面でデベロッパー モードを有効にし、展開した拡張機能を読み込む項目から `manifest.json` のあるフォルダーを選びます。
 3. 更新するときは、バックアップを取ったうえで既存の拡張機能フォルダー内のファイルを置き換え、拡張機能を再読み込みします。別のフォルダーから読み込むと、拡張機能 ID が変わり、既存の設定や辞書を参照できない場合があります。
 
-## 使い始める
+## 辞書
 
-拡張機能の設定から辞書を読み込みます。ウェブ版のリリースから `hanja_dict.zip` を取得し、展開した DB を読み込めます。ローカル注釈に API は不要です。モデルによる確認を有効にすると、確認対象のテキストが選択したサービスに送信される場合があります。
+作成済み辞書は ZIP を展開して DB を読み込みます。国立国語院の公式 JSON 辞書は ZIP のまま読み込めます。
+
+- [作成済み辞書 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/hanja_dict.zip)
+- [公式辞書ダウンロード](https://krdict.korean.go.kr/download/downloadPopup)
+
+## モデルによる確認（任意）
+
+辞書を読み込めば、基本の注釈は端末内で動き、API は不要です。曖昧な語は API や手動チャットで確認できます。共有してよい文章だけを選んだサービスに送ってください。
+
+## 構成
+
+3 つの拡張機能は同じリポジトリで管理し、それぞれ独立してインストール・リリースできます。注釈、辞書、モデル確認の共通処理は以下のパッケージで管理しています。 [`packages/core`](packages/core) · [`packages/dictionary`](packages/dictionary) · [`packages/llm`](packages/llm)
+
+[ビルド・テスト・リリース](docs/build-and-release.md)
 
 ## 謝辞
 
 Kiwi、Pyodide、fflate の各プロジェクトと、『韓国語基礎辞典』を編纂した韓国の国立国語院に感謝します。配布用辞書のテキストデータには [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/) が適用されます。
+
+[Arrow36 / Hangul-Hanja-mixed-script](https://github.com/Arrow36/Hangul-Hanja-mixed-script) に感謝します。本プロジェクトは、同プロジェクトの韓国語の漢字変換・辞書処理コードの一部を利用し、改変しています。再利用したコードには GPL-3.0 が適用されます。
+
+[第三者の告知](packages/shared/THIRD_PARTY_NOTICES.md) · [Arrow36 のライセンス](packages/shared/third_party/Arrow36-LICENSE.txt)

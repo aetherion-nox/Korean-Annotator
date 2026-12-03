@@ -4,26 +4,45 @@
 
 A **Korean Hanja annotator** for Chrome and Edge, built for reading Korean in context. It adds Hanja to Sino-Korean words (경제 → 經濟) and shows original loanword spellings (커피 → coffee). Useful for Korean language learning and mixed Hangul–Hanja reading (국한문혼용). The Web, EPUB, and SRT subtitle extensions install independently.
 
+## Quick start
+
+| Extension | Choose it for | Direct download | Guide |
+| --- | --- | --- | --- |
+| Web | Read Korean web pages with in-text Hanja and original loanword spellings. | [Web v2.0.2 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/Korean-Web-Annotator-v2.0.2.zip) | [Product guide](apps/web/README.md) |
+| EPUB | Annotate a whole Korean ebook and export a new EPUB with its chapter structure. | [EPUB v2.0.0 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/epub-v2.0.0/Korean-EPUB-Annotator-v2.0.0.zip) | [Product guide](apps/epub/README.md) |
+| SRT subtitles | Annotate Korean or bilingual subtitles while keeping timecodes and other languages. | [SRT v2.0.0 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/srt-v2.0.0/Korean-SRT-Annotator-v2.0.0.zip) | [Product guide](apps/srt/README.md) |
+
 ## How is it different from a pop-up dictionary?
 
 Annotations appear in the text instead of in a pop-up you have to open for every word. Unlike a blanket Hangul-to-Hanja converter, it uses dictionary entries and context to choose readings. Sino-Korean annotation can run locally without an API, with optional model review for ambiguous cases.
 
-## Choose an extension
-
-- **[Web](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/web-v2.0.2)**: Choose separately how Hangul above Hanja and original spellings above loanwords appear: always, on hover or tap, or hidden.
-- **[EPUB](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/epub-v2.0.0)**: Open a Korean EPUB, annotate its chapters, and export a new EPUB with the original chapter structure.
-- **[SRT subtitles](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/srt-v2.0.0)**: Import an `.srt` file and export annotated subtitles. Keeps the original timing and non-Korean lines; optionally use a reference subtitle track to help disambiguate names.
-
 ## Install or upgrade
 
-1. Download and extract the ZIP from the relevant release above.
+1. Download the ZIP directly from the table above and extract it.
 2. In Chrome or Edge, open the Extensions page, enable Developer mode, and choose Load unpacked. Select the folder containing `manifest.json`.
 3. When upgrading, back up and replace the files in the existing extension folder, then select Reload. Loading a different folder can change the extension ID, leaving your existing settings and dictionaries inaccessible from the new installation.
 
-## Getting started
+## Dictionaries
 
-Import a dictionary in the extension settings. The Web release offers `hanja_dict.zip`; extract it and import the DB file. Local annotation does not require an API. If you turn on model review, selected text may be sent to the service you choose.
+Extract the prebuilt ZIP and import the DB file. Alternatively, import the official Korean Basic Dictionary JSON ZIP directly.
+
+- [Prebuilt dictionary ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/hanja_dict.zip)
+- [Official dictionary download](https://krdict.korean.go.kr/download/downloadPopup)
+
+## Optional model review
+
+After importing a dictionary, basic annotation runs locally without an API. Use API or manual chat review for ambiguous words. Share text only with a service you trust.
+
+## Architecture
+
+Three independently installed and released extensions share one repository. Annotation, dictionary handling and model review are maintained in [`packages/core`](packages/core) · [`packages/dictionary`](packages/dictionary) · [`packages/llm`](packages/llm)
+
+[Build, test and release](docs/build-and-release.md)
 
 ## Acknowledgments
 
 Thanks to the Kiwi, Pyodide, and fflate projects, and to Korea’s National Institute of Korean Language for the Korean Basic Dictionary. Text data in the prebuilt dictionary is licensed under [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/).
+
+Thanks to [Arrow36 / Hangul-Hanja-mixed-script](https://github.com/Arrow36/Hangul-Hanja-mixed-script). This project incorporates and adapts parts of its Korean Hanja conversion and dictionary-processing code. The reused code remains subject to GPL-3.0.
+
+[Third-party notices](packages/shared/THIRD_PARTY_NOTICES.md) · [Arrow36 license](packages/shared/third_party/Arrow36-LICENSE.txt)

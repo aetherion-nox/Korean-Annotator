@@ -2,11 +2,11 @@
 
 **简体中文** · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-在韩语网页中显示汉字词和外来语的词源，帮助阅读时理解词汇。当前版本为 **2.0.0**。扩展使用浏览器内的分词器和词典进行分析，也可结合大模型处理有歧义的词语或补充词源。
+在韩语网页中显示汉字词和外来语的词源，帮助阅读时理解词汇。当前版本为 **v2.0.2**。扩展使用浏览器内的分词器和词典进行分析，也可结合大模型处理有歧义的词语或补充词源。
 
 ## 功能
 
-- 在网页中显示汉字词、外来语原词，可分别控制两种标注。
+- 在网页中显示汉字词和外来语原词。可分别将汉字上方谚文、外来语上方原词设为始终显示、悬停／轻点显示或不显示。隐藏时不留注音空位。
 - 支持整页和选区标注，也可通过网页工具条或右键菜单操作。
 - 使用 Kiwi 分词和本地词典分析；词典导入后，基础标注可在浏览器内完成。
 - 支持动态网页的标注恢复、可访问的 iframe、撤销与重做，以及多种文字复制方式。
@@ -23,20 +23,20 @@
 
 ## 安装
 
-1. 在 [Releases](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/web-v2.0.0) 下载插件安装包 `Korean-Web-Annotator-v*.zip`，并解压。
+1. 下载并解压 [Web v2.0.2 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/Korean-Web-Annotator-v2.0.2.zip)。
 2. 在 Chrome 打开 `chrome://extensions`，开启**开发者模式**。
 3. 点击**加载已解压的扩展程序**，选择包含 `manifest.json` 的文件夹。
 4. 刷新要标注的网页。支持加载扩展的其他浏览器可参考其扩展安装方式。
 
 扩展需要访问 HTTP/HTTPS 网页，以读取待标注文字并显示结果。浏览器内部页面、扩展管理页和 Chrome 商店等受保护页面不能注入脚本。
 
-从 Monorepo 源码构建请参考[仓库说明](../../README.md)。正式安装包已包含运行时。
+[通用安装和升级说明](../../README.md#安装和升级)。从源码构建请参阅[开发者说明](../../docs/build-and-release.md)。正式安装包已包含运行时。
 
-## 导入词典
+## 词典
 
 可以使用以下任一方式：
 
-1. **预制词典：** 从 [Releases](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/web-v2.0.0) 下载 `hanja_dict.zip`，解压得到 `hanja_dict.db`。在扩展的**引擎 / API 设置**中选择 DB 文件并导入。
+1. **预制词典：** 下载 [`hanja_dict.zip`](https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/hanja_dict.zip)，解压得到 `hanja_dict.db`。在扩展的**引擎 / API 设置**中选择 DB 文件并导入。
 2. **官方词典：** 从[韩国国立国语院韩国语基础词典下载页](https://krdict.korean.go.kr/download/downloadPopup)下载 JSON 格式词典 ZIP，在同一设置页选择 ZIP 并导入，无需解压。
 
 预制词典根据韩国国立国语院《韩国语基础词典》制作，属于非官方发行。文本数据采用 [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/)；来源为[韩国语基础词典](https://krdict.korean.go.kr/)。图片及音频链接不因此获得相同许可。
@@ -47,7 +47,7 @@
 
 工具条支持撤销和重做；隐藏后可通过悬浮球重新打开。动态页面重绘时，可开启**动态网页兼容：恢复已有标注**。文字复制内容可在扩展设置中选择。
 
-## 大模型审核
+## 模型审核
 
 在**引擎 / API 设置**中选择服务商和模型、填写 API Key，测试连接并保存，然后启用模型审核。可以按服务商设置思考模式、输出 Token 限额和批次容量；也可以自行填写兼容接口的 URL 与模型 ID。
 
@@ -87,8 +87,14 @@
 - **网页显示异常：** 在扩展管理页重新加载扩展，并刷新网页后重试。
 - **手动审核未完成：** 保持网页打开，按面板提示逐批提交或修正 JSON 答案。
 
-[下载安装包](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/web-v2.0.0) · [隐私政策](PRIVACY.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
+[下载 Web v2.0.2 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/Korean-Web-Annotator-v2.0.2.zip) · [隐私政策](PRIVACY.md) · [第三方声明](../../packages/shared/THIRD_PARTY_NOTICES.md)
 
+## 更新日志
+
+**v2.0.2：** 可独立控制外来语上方原词的显示方式，不必重新分析已标注的网页。保留 v2.0.1 加宽的标注设置面板。[完整发布说明](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/web-v2.0.2)。
+
+<details>
+<summary>旧版更新记录</summary>
 
 ### 1.1.20
 
@@ -171,3 +177,5 @@
 ### 1.1.36
 
 - 悬停／轻点显示、不显示模式真正取消汉字词上方谚文的排版占位；切换即时生效。仅当前悬停或轻点的词恢复原生 Ruby 显示（显示时可能局部改变行高）。桌面锁定显示前的字形命中范围，避免布局变化引发闪烁。手机滚动和取消触摸不触发显示；外来语读音、原始标注数据及复制模式保留。
+
+</details>

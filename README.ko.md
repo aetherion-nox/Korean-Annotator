@@ -4,26 +4,45 @@
 
 한국어 글에 **한자어의 한자**(경제 → 經濟)와 외래어의 원어 표기(커피 → coffee)를 달아 주는 Chrome / Edge 확장 프로그램입니다. 한국어를 공부하거나 국한문혼용 문서를 읽을 때 쓸 수 있습니다. 웹, EPUB, SRT는 따로 설치할 수 있습니다.
 
+## 빠르게 선택하기
+
+| 확장 프로그램 | 용도 | ZIP 바로 받기 | 안내서 |
+| --- | --- | --- | --- |
+| 웹 버전 | 한국어 웹페이지를 읽으면서 본문에서 한자와 외래어 원어를 확인합니다. | [Web v2.0.2 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/Korean-Web-Annotator-v2.0.2.zip) | [자세한 사용법](apps/web/README.md) |
+| EPUB 버전 | 한국어 전자책 전체에 주석을 달고 장 구성을 유지한 EPUB을 내보냅니다. | [EPUB v2.0.0 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/epub-v2.0.0/Korean-EPUB-Annotator-v2.0.0.zip) | [자세한 사용법](apps/epub/README.md) |
+| SRT 자막 버전 | 한국어 또는 이중 언어 자막에 주석을 달고 시간 정보와 다른 언어의 줄은 유지합니다. | [SRT v2.0.0 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/srt-v2.0.0/Korean-SRT-Annotator-v2.0.0.zip) | [자세한 사용법](apps/srt/README.md) |
+
 ## 팝업 사전과 무엇이 다른가요?
 
 단어마다 사전을 열지 않아도 본문에서 바로 주석을 볼 수 있습니다. 한글을 무조건 한자로 바꾸지 않고 사전과 문맥으로 뜻을 구분합니다. 로컬 주석에는 API가 필요 없고, 필요할 때만 모델 검토를 켤 수 있습니다.
 
-## 확장 프로그램 선택
-
-- **[웹 버전](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/web-v2.0.2)**： 한자 위의 한글과 외래어 위의 원어 표기를 각각 항상 표시하거나, 마우스를 올리거나 탭할 때만 표시하거나, 숨길 수 있습니다.
-- **[EPUB 버전](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/epub-v2.0.0)**：한국어 EPUB을 열어 장별로 주석을 붙이고, 원래 장 구성을 유지한 새 EPUB으로 내보냅니다.
-- **[SRT 자막 버전](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/srt-v2.0.0)**：`.srt`를 불러와 주석이 붙은 자막으로 내보냅니다. 원래 시간 정보와 다른 언어의 줄을 유지하며, 참고 자막을 사용해 인명 등의 애매한 표현을 판별하는 데 도움을 받을 수 있습니다.
-
 ## 설치 및 업데이트
 
-1. 위 링크에서 원하는 버전의 ZIP을 내려받아 압축을 풉니다.
+1. 위 표에서 필요한 ZIP을 직접 내려받아 압축을 풉니다.
 2. Chrome 또는 Edge의 확장 프로그램 관리 화면에서 개발자 모드를 켜고, 압축을 푼 확장 프로그램을 로드하는 메뉴에서 `manifest.json`이 있는 폴더를 선택합니다.
 3. 업데이트할 때는 먼저 백업한 후 기존 확장 프로그램 폴더의 파일을 교체하고 다시 로드합니다. 다른 폴더에서 로드하면 확장 프로그램 ID가 바뀌어 기존 설정이나 사전을 읽지 못할 수 있습니다.
 
-## 사용 시작
+## 사전
 
-확장 프로그램 설정에서 사전을 가져옵니다. 웹 버전의 `hanja_dict.zip`을 내려받아 압축을 풀고 DB 파일을 가져올 수 있습니다. 로컬 주석에는 API가 필요하지 않습니다. 모델 검토를 켜면 검토 대상 텍스트가 선택한 서비스로 전송될 수 있습니다.
+미리 만든 사전 ZIP의 압축을 풀어 DB 파일을 가져오거나, 국립국어원의 공식 JSON 사전 ZIP을 그대로 가져올 수 있습니다.
+
+- [미리 만든 사전 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/hanja_dict.zip)
+- [공식 사전 받기](https://krdict.korean.go.kr/download/downloadPopup)
+
+## 모델 검토 (선택)
+
+사전을 가져오면 기본 주석에는 API가 필요 없습니다. 애매한 단어는 API나 수동 채팅으로 검토할 수 있으며, 공유해도 되는 텍스트만 선택한 서비스에 보내세요.
+
+## 구조
+
+세 확장 프로그램은 하나의 저장소에서 관리하지만 설치와 릴리스는 각각 독립적입니다. 공통 주석, 사전, 모델 검토는 다음 패키지에서 관리합니다. [`packages/core`](packages/core) · [`packages/dictionary`](packages/dictionary) · [`packages/llm`](packages/llm)
+
+[빌드·테스트·릴리스](docs/build-and-release.md)
 
 ## 감사의 말
 
 Kiwi, Pyodide, fflate 프로젝트와 《한국어기초사전》을 편찬한 국립국어원에 감사드립니다. 배포용 사전의 텍스트 데이터에는 [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/)이 적용됩니다.
+
+[Arrow36 / Hangul-Hanja-mixed-script](https://github.com/Arrow36/Hangul-Hanja-mixed-script)에 감사드립니다. 이 프로젝트는 해당 프로젝트의 한국어 한자 변환 및 사전 처리 코드 일부를 가져와 수정했습니다. 재사용한 코드에는 GPL-3.0이 적용됩니다.
+
+[제3자 고지](packages/shared/THIRD_PARTY_NOTICES.md) · [Arrow36 라이선스](packages/shared/third_party/Arrow36-LICENSE.txt)

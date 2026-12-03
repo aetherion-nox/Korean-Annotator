@@ -1,6 +1,6 @@
 # 韩语 EPUB 标注器
 
-为韩语电子书显示汉字词和外来语词源，帮助阅读时理解词汇。扩展在浏览器内使用 Kiwi 分词与词典进行分析，也可选择通过大模型处理有歧义的词语或补充词源。
+当前版本为 **v2.0.0**。为韩语电子书显示汉字词和外来语词源，帮助阅读时理解词汇。扩展在浏览器内使用 Kiwi 分词与词典进行分析，也可选择通过大模型处理有歧义的词语或补充词源。
 
 ## 功能
 
@@ -16,16 +16,16 @@
 
 ## 安装
 
-1. 在 [Releases](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/epub-v2.0.0) 下载 `Korean-EPUB-Annotator-v2.0.0.zip` 并解压。
+1. 下载并解压 [EPUB v2.0.0 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/epub-v2.0.0/Korean-EPUB-Annotator-v2.0.0.zip)。
 2. 在 Chrome 打开 `chrome://extensions`，启用**开发者模式**。
 3. 点击**加载已解压的扩展程序**，选择含有 `manifest.json` 的文件夹。
 4. 点击扩展图标打开标注页面。
 
 覆盖更新：把新版文件覆盖到原扩展目录，在扩展管理页点「重新加载」。原配置、主词典和下载历史会继续保留。
 
-## 导入词典
+## 词典
 
-在**设置**中导入词典，可使用[网页标注器的预制词典](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/web-v2.0.0)（下载并解压 `hanja_dict.zip`，导入其中的 DB），也可直接导入[韩国语基础词典](https://krdict.korean.go.kr/download/downloadPopup)提供的 JSON 格式 ZIP。
+在**设置**中导入词典，可使用[预制词典 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/hanja_dict.zip)（下载并解压 `hanja_dict.zip`，导入其中的 DB），也可直接导入[韩国语基础词典](https://krdict.korean.go.kr/download/downloadPopup)提供的 JSON 格式 ZIP。
 
 预制词典根据韩国国立国语院《韩国语基础词典》制作，属于非官方发行。文本数据采用 [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/)；图片和音频链接不因此获得相同许可。
 
@@ -37,23 +37,33 @@
 
 支持 API 自动审核和手动聊天审核。手动模式下，复制或下载提示词并发送给模型，再粘贴或上传返回的 JSON；未完成时按界面提示继续。使用 API 时，书中待审核文本和候选信息会发送给所配置的模型服务商，费用取决于服务商和使用量。
 
-## 模型与 API 渠道
+## 模型审核
 
-预发布版支持 OpenRouter，以及 Ollama、LM Studio、llama.cpp Server、vLLM、LocalAI 和本地兼容接口。可在设置中刷新当前渠道或全部模型，查看模型公开的能力，并为 OpenRouter 选择路由策略、推理供应商和思考设置。详见 [API 渠道和模型目录](docs/provider-directory.md)。
+支持 OpenRouter，以及 Ollama、LM Studio、llama.cpp Server、vLLM、LocalAI 和本地兼容接口。可在设置中刷新当前渠道或全部模型，查看模型公开的能力，并为 OpenRouter 选择路由策略、推理供应商和思考设置。详见 [API 渠道和模型目录](docs/provider-directory.md)。
 
 ## 适用范围
 
 支持无 DRM、可正常解析的 UTF-8 EPUB，主要处理书籍阅读顺序中的正文。书籍自身的图片、样式和其他资源会保留；无法安全对应原文位置的内容不会强行标注。不同阅读器对 Ruby 标注的显示效果可能不同。
 
-## 从源码构建
+## 常见问题
 
-需要 Python 3 和 Node.js。运行 `python3 restore_distribution.py` 恢复浏览器运行时，执行 `npm install` 和 `npm run prepare:epub` 后，可在浏览器加载源码文件夹。恢复脚本会校验运行时包的 SHA-256，并保留本项目自带的分析引擎源码。
+- **无法打开或导出？** 先确认文件没有 DRM 且能在阅读器中打开。处理时保持工作台打开，完成后可在历史记录再次下载。
+- **新导出的电子书不显示悬停读音？** 部分阅读器不支持这个交互；在标注样式中改为「全部显示」再导出。
 
-[下载安装包](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/epub-v2.0.0) · [第三方声明](THIRD_PARTY_NOTICES.md)
+[通用安装和升级说明](../../README.md#安装和升级) · [构建、测试和发布](../../docs/build-and-release.md)
+
+[下载 EPUB v2.0.0 ZIP](https://github.com/aetherion-nox/Korean-Annotator/releases/download/epub-v2.0.0/Korean-EPUB-Annotator-v2.0.0.zip) · [第三方声明](../../packages/shared/THIRD_PARTY_NOTICES.md)
 
 ### 标注样式
 
-在 EPUB 设置页调整标注字号（默认正文的 75%）与不透明度（默认 100%），预览效果并保存。设置应用于之后生成的 EPUB，不修改正文样式。
+在 EPUB 设置页调整标注字号（默认正文的 75%）、不透明度（默认 100%）和汉字上方谚文显示方式，预览后保存。设置应用于之后生成的 EPUB，不修改正文样式。
+
+## 更新日志
+
+**v2.0.0：** 迁入共享内核，EPUB 扩展仍独立安装和发布，保留整书审核、章节结构、导出和下载历史。[完整发布说明](https://github.com/aetherion-nox/Korean-Annotator/releases/tag/epub-v2.0.0)。
+
+<details>
+<summary>旧版更新记录</summary>
 
 ## 1.0.5 更新
 
@@ -120,3 +130,5 @@
 - 屏蔽词典义项时保留本地固有词判定，模型不接收词典义项；同步独立提示词、智能修复保护和缓存隔离。
 - 本地已确定标注复核和全部审核互斥，可同时关闭。
 - 新导出 EPUB 支持全部显示（默认）、悬停／聚焦显示（阅读器支持时）及不显示；隐藏读音不占位，不注入脚本，不修改原 OPF、spine 或原 CSS 文件。
+
+</details>
