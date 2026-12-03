@@ -21,15 +21,7 @@ try {
  const worker=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker');
  const extId=new URL(worker.url()).host;
  assert.equal(await worker.evaluate(()=>chrome.runtime.getManifest().version),'2.0.2');
- await worker.evaluate(()=>chrome.storage.local.set({uiSettings:{uiLocale:'zh-CN'},enableModelReview:false,manualModelReview:false}));
- const options=await context.newPage();
- await options.goto(`chrome-extension://${extId}/options.html`);
- if(process.env.HANJA_ZIP) {
-  await options.locator('#dictionaryFile').setInputFiles(resolve(process.env.HANJA_ZIP));
-  await options.locator('#importDictionary').click();
-  await options.waitForFunction(()=>/词典已导入|Dictionary imported/.test(document.getElementById('engineStatus')?.textContent ?? ''),null,{timeout:180000});
-  evidence.dictionary='official hanja_dict.zip, imported through UI';
- }
+ await worker.evaluate(()=>chrome.storage.local.set({uiSettings:{uiLocale:'zh-CN'},enableModelReview:false,manualModelReview:false,reviewAllCandidates:false,experimentalHanja:false,experimentalLoanword:false,smartSegmentation:false,reviewLocalConversions:false}));
  const popup=await context.newPage();
  await popup.setViewportSize({width:420,height:1050});
  await popup.goto(`chrome-extension://${extId}/popup.html`);
@@ -38,6 +30,16 @@ try {
  await popup.locator('main').screenshot({path:join(out,'web-settings.png')});
  evidence.images.push('web-settings.png');
  await popup.close();
+ const options=await context.newPage();
+ await options.goto(`chrome-extension://${extId}/options.html`);
+ if(process.env.HANJA_ZIP) {
+  await options.locator('#dictionaryFile').setInputFiles(resolve(process.env.HANJA_ZIP));
+  await options.locator('#importDictionary').click();
+  await options.waitForFunction(()=>document.querySelector('#dictionaryProgress').hidden&&!document.querySelector('#importDictionary').disabled,null,{timeout:160000});
+  evidence.dictionaryStatus=await options.locator('#engineStatus').textContent();
+  assert.match(evidence.dictionaryStatus,/词典已导入|Dictionary imported|詞典已匯入/);
+  evidence.dictionary='official hanja_dict.zip extracted SQLite, imported through UI';
+ }
  const fixture=await context.newPage();
  const start=async url=>worker.evaluate(async u=>{
   const tab=(await chrome.tabs.query({})).find(t=>t.url===u);

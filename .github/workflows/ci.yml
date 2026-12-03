@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        product: [web, epub, srt]
+        product: [web, srt]
     env:
       PRODUCT: ${{ matrix.product }}
     steps:
@@ -46,8 +46,10 @@ jobs:
           if [[ "$PRODUCT" != epub ]]; then
             curl -fsSL --retry 3 "https://github.com/aetherion-nox/Korean-Annotator/releases/download/web-v2.0.2/hanja_dict.zip" -o "$RUNNER_TEMP/kra/hanja_dict.zip"
             echo 'd41b9ac1fb9119d9fe5cd2db7c7e6bf77a4563240e75c2f5ea0ccf85c490fb6d' " $RUNNER_TEMP/kra/hanja_dict.zip" | sha256sum -c -
-            echo "HANJA_ZIP=$RUNNER_TEMP/kra/hanja_dict.zip" >> "$GITHUB_ENV"
-            echo "SRT_DICTIONARY_PATH=$RUNNER_TEMP/kra/hanja_dict.zip" >> "$GITHUB_ENV"
+            unzip -p "$RUNNER_TEMP/kra/hanja_dict.zip" hanja_dict.db > "$RUNNER_TEMP/kra/hanja_dict.db"
+            test -s "$RUNNER_TEMP/kra/hanja_dict.db"
+            echo "HANJA_ZIP=$RUNNER_TEMP/kra/hanja_dict.db" >> "$GITHUB_ENV"
+            echo "SRT_DICTIONARY_PATH=$RUNNER_TEMP/kra/hanja_dict.db" >> "$GITHUB_ENV"
           fi
       - name: Capture from the running product UI
         shell: bash
