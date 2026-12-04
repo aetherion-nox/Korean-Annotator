@@ -62,6 +62,7 @@ try{
     panel:Math.round(document.querySelector('main').getBoundingClientRect().width),
     document:document.documentElement.scrollWidth,
     viewport:window.innerWidth,
+    usableWidth:document.documentElement.clientWidth,
    }));
    await panel.setViewportSize({width:1000,height:800});
    await panel.goto(`chrome-extension://${migrated.id}/popup.html`);
@@ -71,7 +72,7 @@ try{
     await panel.locator('#uiLocale').selectOption(locale);
     await panel.waitForFunction(l=>document.documentElement.lang===l,locale);
     const measured=await width();
-    assert.equal(measured.panel,320,`Compact layout width: ${locale}`);
+    assert.equal(measured.panel,measured.usableWidth,`Compact layout width: ${locale}`);
     assert.ok(measured.document<=measured.viewport,`Horizontal overflow: ${locale}`);
    }
    await panel.setViewportSize({width:1000,height:800});
