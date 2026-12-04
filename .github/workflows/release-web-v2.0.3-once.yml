@@ -1,0 +1,109 @@
+# One authorized invocation only; this file exists only on the named release branch.
+name: Publish Web v2.0.3
+on:
+  push:
+    branches: [release/web-v2.0.3]
+    paths: [.github/workflows/release-web-v2.0.3-once.yml]
+permissions:
+  contents: read
+concurrency:
+  group: korean-annotator-release
+  cancel-in-progress: false
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      products: ${{ steps.selected.outputs.products }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: selected
+        env:
+          RELEASE_COMMIT: 26558ee9dd8295a39ab8609d03809247e34cd536
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/release/web-v2.0.3
+          test "$(git rev-parse HEAD^)" = "$RELEASE_COMMIT"
+          test "$(git diff --name-only "$RELEASE_COMMIT" HEAD)" = ".github/workflows/release-web-v2.0.3-once.yml"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$RELEASE_COMMIT"
+          python3 -c 'import json; assert json.load(open("versions.json"))["web"] == "2.0.3"'
+          echo 'products=["web"]' >> "$GITHUB_OUTPUT"
+  validate:
+    uses: ./.github/workflows/product.yml
+    needs: select
+    strategy:
+      fail-fast: false
+      matrix:
+        product: ${{ fromJSON(needs.select.outputs.products) }}
+    with:
+      product: ${{ matrix.product }}
+  publish:
+    needs: [select, validate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        product: ${{ fromJSON(needs.select.outputs.products) }}
+    env:
+      PRODUCT: ${{ matrix.product }}
+      RELEASE_COMMIT: 26558ee9dd8295a39ab8609d03809247e34cd536
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 26558ee9dd8295a39ab8609d03809247e34cd536
+          persist-credentials: false
+      # Rebuild the exact validated commit from pinned inputs. Do not depend on
+      # repository-wide Actions artifact storage to publish the packages.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild verified standalone package
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/release_inputs.py "$PRODUCT" "$RUNNER_TEMP/$PRODUCT-runtime.zip"
+          python3 scripts/build.py "$PRODUCT" --runtime "$RUNNER_TEMP/$PRODUCT-runtime.zip"
+      - name: Publish a new official release without replacing history
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import json,os;print(json.load(open("versions.json"))[os.environ["PRODUCT"]])')"
+          test "$PRODUCT" = web && test "$version" = 2.0.3
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          tag="$PRODUCT-v$version"
+          shopt -s nullglob
+          files=(dist/*-v"$version".zip)
+          test "${#files[@]}" = 1
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Refusing to replace existing release $tag"
+            exit 1
+          fi
+          existing_ref="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq ".[] | .ref")"
+          if grep -Fxq "refs/tags/$tag" <<<"$existing_ref"; then
+            echo "Refusing to repurpose existing tag $tag"
+            exit 1
+          fi
+          if [[ "$PRODUCT" == web ]]; then
+            python3 scripts/release_inputs.py hanja dist/hanja_dict.zip
+            files+=(dist/hanja_dict.zip)
+          fi
+          notes=(--generate-notes)
+          [[ ! -f "docs/release-notes-$version.md" ]] || notes=(--notes-file "docs/release-notes-$version.md")
+          gh release create "$tag" "${files[@]}" --target "$RELEASE_COMMIT" \
+            --title "Korean Annotator $PRODUCT v$version" "${notes[@]}" --latest=false
+          gh release view "$tag" --json isDraft,isPrerelease,assets \
+            --jq '.isDraft==false and .isPrerelease==false and ((.assets | length)>0)' | grep -x true
+          verified="$(mktemp -d)"
+          for asset in "${files[@]}"; do
+            leaf="$(basename "$asset")"
+            gh release download "$tag" --pattern "$leaf" --dir "$verified"
+            cmp "$asset" "$verified/$leaf"
+          done
