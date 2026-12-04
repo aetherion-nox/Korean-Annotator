@@ -1,0 +1,67 @@
+name: Capture native web popup
+on:
+  push:
+    branches: [qa/native-popup-capture-20261204]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare Chromium and extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/release_inputs.py web "$RUNNER_TEMP/web-runtime.zip"
+          python3 scripts/build.py web --runtime "$RUNNER_TEMP/web-runtime.zip" --stage .work/web
+          npm ci --prefix tests/browser --ignore-scripts --no-fund --no-audit
+          npm exec --prefix tests/browser -- playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk imagemagick
+      - name: Open real toolbar popup and encrypt capture for private delivery
+        run: |
+          cat >"$RUNNER_TEMP/qa-cert.pem" <<'QA_CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIDDzCCAfegAwIBAgIUETYdjyosdzb+Uur+utruklykJDUwDQYJKoZIhvcNAQEL
+          BQAwFzEVMBMGA1UEAwwMUG9wdXBDYXB0dXJlMB4XDTI2MTIwNDA0MDQyMloXDTI2
+          MTIwNzA0MDQyMlowFzEVMBMGA1UEAwwMUG9wdXBDYXB0dXJlMIIBIjANBgkqhkiG
+          9w0BAQEFAAOCAQ8AMIIBCgKCAQEAo5TszBpb5HPVL4WXxbMsDaxBajwugnyq1L8G
+          PE6yBGfRgSsYDjEBwvVOBBQAqoiRdzqjf4NDm1zr8nPxkOeE7BlRnlaoTZ85Zf6X
+          vRIBEyGqQZKR/g3BZHiMytLYQ7KgfJRXExloYxW1c4Hv1s2N2fNgCcxaNSILrDkQ
+          4v7dTPAtqj5B3hY61i510K+noHEjBpcmBaiqx3drBHrpjXlBbOM/NEht8nD8LADV
+          jlzzGuO03K81jhjTBpIWoc1gapqA225eLjUvmOSXqghCVaQTxyhCrerckrVdfwLM
+          ZmoEDMQiomnCs3EW7VsNxaIqY0U/zpb4W2PiECz9ZzKr2Dm7qwIDAQABo1MwUTAd
+          BgNVHQ4EFgQUan1UUBc43VWKXskAU8PB3zczGW0wHwYDVR0jBBgwFoAUan1UUBc4
+          3VWKXskAU8PB3zczGW0wDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC
+          AQEAD8bo4DC3or6xFJSHKFSBCV1EbirB0l6Rf9tvL3nxFqIjUKcUY2rfJNkIqYOX
+          sgvGlz3x/q+OtruxLSpIYT6GGiLapMXsS3L+KWWv18gCSfEm6seIhsHDDhfyTsEz
+          KsAoYBqOtdTJ1zAhY55IBvv4suKMV9AZf3SuP/qf5CnjgJQUxu/fEoh8l5m9CMIi
+          /T0YydT7/Jyp9IQuCV05IKcxGLIcceuukLBDddFHXIOOo/OSOFuZUY80LannT19Q
+          sXbIyAMKyzq5Pu3DlTGWhgKHFOaa5ZfFVHx9Ab25eXMHdAqIav0brwR75Tt80ZAg
+          +bnlRqRTB6DZW2bB34+XrXzwpQ==
+          -----END CERTIFICATE-----
+          QA_CERT
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('tests/browser/upgrade-smoke.mjs')
+          s=p.read_text()
+          old="   await panel.evaluate(()=>chrome.extension.getViews({type:'popup'})[0]?.close());"
+          assert old in s
+          capture = """
+             execFileSync('import',['-window','root','-strip',join(process.env.RUNNER_TEMP,'popup.png')]);
+          """
+          p.write_text(s.replace(old,capture+old,1))
+          PY
+          xvfb-run -a -s '-screen 0 1280x900x24' node tests/browser/upgrade-smoke.mjs web "$RUNNER_TEMP/web-runtime.zip" dist/*.zip
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in "$RUNNER_TEMP/popup.png" -out "$RUNNER_TEMP/popup.enc" "$RUNNER_TEMP/qa-cert.pem"
+          base64 -w 1600 "$RUNNER_TEMP/popup.enc" | sed 's/^/POPUP_CAPTURE_ENCRYPTED /'
+          rm -f "$RUNNER_TEMP/popup.png"
