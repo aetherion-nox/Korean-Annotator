@@ -30,7 +30,7 @@ async function install(zip){
 let context,server;
 async function launch(){
  context=await chromium.launchPersistentContext(profile,{
-  channel:'chromium',headless:true,
+  channel:'chromium',headless:product!=='web',
   ...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{}),
   args:[`--disable-extensions-except=${installed}`,`--load-extension=${installed}`]
  });
@@ -74,8 +74,38 @@ try{
     assert.equal(measured.panel,320,`Compact layout width: ${locale}`);
     assert.ok(measured.document<=measured.viewport,`Horizontal overflow: ${locale}`);
    }
+   await panel.setViewportSize({width:1000,height:800});
+   await panel.locator('#uiLocale').selectOption('zh-CN');
+   await panel.waitForFunction(()=>document.documentElement.lang==='zh-CN');
+   await panel.bringToFront();
+   await panel.evaluate(()=>chrome.action.openPopup());
+   const nativeView=()=>panel.evaluate(()=>{
+    const popup=chrome.extension.getViews({type:'popup'})[0];
+    const main=popup?.document.querySelector('main');
+    if(!main)return null;
+    const title=main.querySelector('h1');
+    return {
+     panel:Math.round(main.getBoundingClientRect().width),
+     document:popup.document.documentElement.scrollWidth,
+     viewport:popup.innerWidth,
+     titleLines:Math.round(title.offsetHeight/parseFloat(popup.getComputedStyle(title).lineHeight)),
+     modes:['hangulDisplay','loanwordDisplay'].map(id=>popup.document.getElementById(id)?.options.length),
+    };
+   });
+   // The host resizes asynchronously after the first layout.
+   let native;
+   for(let i=0;i<40;i++){
+    native=await nativeView();
+    if(native?.panel===360&&native.document<=native.viewport)break;
+    await new Promise(resolve=>setTimeout(resolve,100));
+   }
+   assert.equal(native?.panel,360,JSON.stringify(native));
+   assert.ok(native.document<=native.viewport,JSON.stringify(native));
+   assert.equal(native.titleLines,1,JSON.stringify(native));
+   assert.deepEqual(native.modes,[3,3]);
+   await panel.evaluate(()=>chrome.extension.getViews({type:'popup'})[0]?.close());
    await panel.close();
-   console.log('PASS web outer settings layout: 420 px desktop, 320 px without overflow in all five languages');
+   console.log('PASS native toolbar popup: 360 px, one-line Chinese title and both display controls; compact tab still fits all five languages');
   }
   server=createServer((_req,res)=>{
    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});

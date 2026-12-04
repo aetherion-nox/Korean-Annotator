@@ -55,4 +55,8 @@ jobs:
           shopt -s nullglob
           packages=(dist/*.zip)
           test "${#packages[@]}" = 1
-          node tests/browser/upgrade-smoke.mjs "$PRODUCT" "$RUNNER_TEMP/$PRODUCT-runtime.zip" "${packages[0]}"
+          if [[ "$PRODUCT" == web ]]; then
+            xvfb-run -a node tests/browser/upgrade-smoke.mjs "$PRODUCT" "$RUNNER_TEMP/$PRODUCT-runtime.zip" "${packages[0]}"
+          else
+            node tests/browser/upgrade-smoke.mjs "$PRODUCT" "$RUNNER_TEMP/$PRODUCT-runtime.zip" "${packages[0]}"
+          fi
