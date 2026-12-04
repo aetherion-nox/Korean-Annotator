@@ -129,7 +129,8 @@ try{
   assert.equal(ping.ok,true);
   assert.equal(ready?.ok,true,JSON.stringify(ready));
   assert.equal(ready?.started,true,JSON.stringify(ready));
-  if(migrated.manifest.version==='2.0.2'){
+  const [webMajor,webMinor,webPatch]=migrated.manifest.version.split('.').map(Number);
+  if(webMajor>2||(webMajor===2&&(webMinor>0||webPatch>=2))){
    const panel=await context.newPage();
    capture(panel);
    await panel.goto(`chrome-extension://${migrated.id}/popup.html`);
