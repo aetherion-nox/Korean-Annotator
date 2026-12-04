@@ -56,7 +56,10 @@ jobs:
           s=p.read_text()
           old="   await panel.evaluate(()=>chrome.extension.getViews({type:'popup'})[0]?.close());"
           assert old in s
+          s=s.replace('args:[', "args:['--disable-features=Translate',",1)
+          s=s.replace('   await panel.evaluate(()=>chrome.action.openPopup());', '   await tab.bringToFront();\n   await panel.evaluate(()=>chrome.action.openPopup());',1)
           capture = """
+             await new Promise(resolve=>setTimeout(resolve,450));
              execFileSync('import',['-window','root','-strip',join(process.env.RUNNER_TEMP,'popup.png')]);
           """
           p.write_text(s.replace(old,capture+old,1))
