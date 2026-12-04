@@ -1,6 +1,11 @@
 body { margin: 0; font: 14px/1.45 system-ui, sans-serif; color: #202124; background: #fff; }
-/* Give desktop controls room, without overflowing narrow extension windows. */
-main { width: 420px; max-width: 100vw; box-sizing: border-box; padding: 16px; }
+/* Ordinary extension tabs can shrink with their viewport. */
+main { width: 420px; max-width: 100%; box-sizing: border-box; padding: 16px; }
+/* Chromium sizes the action popup from its content. Its initial viewport is
+   not a width constraint: using it as one can trap the panel at that size.
+   Request the pre-regression desktop width and let the native host cap it. */
+.toolbar-popup body { width: 360px; }
+.toolbar-popup main { width: 100%; }
 .topbar { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
 h1 { margin:0; font-size:18px; line-height:1.25; }
 select { max-width:130px; padding:5px 6px; border:1px solid #c9ccd1; border-radius:7px; background:#fff; }
